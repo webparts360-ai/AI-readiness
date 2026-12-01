@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barkath Co-Ro Manufacturing | Operational Performance Study</title>
+
+<style>
+:root {
+    --navy:#0b1f3a;
+    --blue:#174a7e;
+    --blue-light:#eaf2f8;
+    --orange:#d97706;
+    --orange-light:#fff4e5;
+    --green:#16835d;
+    --green-light:#eaf7f1;
+    --red:#b42318;
+    --grey:#667085;
+    --light:#f7f9fc;
+    --border:#d9e2ec;
+    --white:#ffffff;
+    --text:#1d2939;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    font-family:Segoe UI, Arial, sans-serif;
+    color:var(--text);
+    background:#f4f7fa;
+    line-height:1.6;
+}
+
+header {
+    background:linear-gradient(135deg,#07182d,#174a7e);
+    color:white;
+    padding:70px 8%;
+}
+
+header .eyebrow {
+    text-transform:uppercase;
+    letter-spacing:2px;
+    font-size:13px;
+    opacity:.8;
+}
+
+header h1 {
+    font-size:46px;
+    line-height:1.1;
+    margin:12px 0;
+    max-width:950px;
+}
+
+header p {
+    max-width:850px;
+    font-size:19px;
+    color:#dce8f5;
+}
+
+.container {
+    width:min(1200px,92%);
+    margin:auto;
+}
+
+nav {
+    background:white;
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+nav .container {
+    display:flex;
+    gap:25px;
+    overflow:auto;
+    padding:14px 0;
+}
+
+nav a {
+    color:var(--navy);
+    text-decoration:none;
+    font-weight:600;
+    white-space:nowrap;
+    font-size:14px;
+}
+
+section {
+    padding:65px 0;
+}
+
+section:nth-child(even) {
+    background:white;
+}
+
+h2 {
+    color:var(--navy);
+    font-size:32px;
+    margin-top:0;
+}
+
+h3 {
+    color:var(--blue);
+    margin-top:30px;
+}
+
+.subtitle {
+    color:var(--grey);
+    max-width:850px;
+    margin-bottom:30px;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+}
+
+.card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:24px;
+    box-shadow:0 4px 14px rgba(0,0,0,.04);
+}
+
+.card h3 {
+    margin-top:0;
+}
+
+.metric-number {
+    font-size:38px;
+    font-weight:700;
+    color:var(--blue);
+}
+
+.badge {
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.high {
+    background:var(--green-light);
+    color:var(--green);
+}
+
+.medium {
+    background:var(--orange-light);
+    color:var(--orange);
+}
+
+.inferred {
+    background:#fff4e5;
+    color:#a15c00;
+}
+
+.verified {
+    background:#eaf2f8;
+    color:#174a7e;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 3px 12px rgba(0,0,0,.04);
+}
+
+th {
+    background:var(--navy);
+    color:white;
+    text-align:left;
+    padding:14px;
+    font-size:14px;
+}
+
+td {
+    padding:14px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+    font-size:14px;
+}
+
+tr:hover td {
+    background:#f8fbfd;
+}
+
+.process {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin:30px 0;
+}
+
+.process-step {
+    flex:1;
+    min-width:150px;
+    background:white;
+    border:2px solid var(--blue);
+    border-radius:10px;
+    padding:18px;
+    text-align:center;
+    font-weight:600;
+}
+
+.arrow {
+    color:var(--orange);
+    font-size:24px;
+    font-weight:bold;
+}
+
+.kpi {
+    border-left:5px solid var(--blue);
+}
+
+.kpi strong {
+    color:var(--navy);
+}
+
+.priority {
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:12px;
+}
+
+.priority span {
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:var(--navy);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    flex-shrink:0;
+}
+
+.cadence {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+.cadence div {
+    padding:22px;
+    border-radius:10px;
+    color:white;
+}
+
+.shift {background:#174a7e;}
+.daily {background:#23689b;}
+.weekly {background:#16835d;}
+.monthly {background:#d97706;}
+
+.callout {
+    background:var(--orange-light);
+    border-left:6px solid var(--orange);
+    padding:24px;
+    border-radius:8px;
+    margin:30px 0;
+}
+
+.executive {
+    background:var(--navy);
+    color:white;
+    border-radius:14px;
+    padding:35px;
+}
+
+.executive h2,
+.executive h3 {
+    color:white;
+}
+
+.executive-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+}
+
+.executive ul {
+    padding-left:20px;
+}
+
+footer {
+    background:#07182d;
+    color:#cbd5e1;
+    padding:40px 0;
+    font-size:14px;
+}
+
+@media(max-width:800px) {
+    header h1 {font-size:34px;}
+    .cadence {grid-template-columns:1fr;}
+    .executive-grid {grid-template-columns:1fr;}
+    .arrow {display:none;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="container">
+    <div class="eyebrow">Operational Performance Research</div>
+    <h1>Barkath Co-Ro Manufacturing Sdn Bhd</h1>
+    <p>
+        An evidence-led view of what the company manufactures, how its
+        operations are likely structured, and what management needs to
+        monitor to control performance and plan future operations.
+    </p>
+</div>
+</header>
+
+<nav>
+<div class="container">
+    <a href="#summary">Executive Summary</a>
+    <a href="#company">Company</a>
+    <a href="#operations">Operations</a>
+    <a href="#kpis">KPIs</a>
+    <a href="#management">Management View</a>
+    <a href="#cadence">Review Cadence</a>
+    <a href="#benchmark">Benchmarking</a>
+    <a href="#gaps">Data Gaps</a>
+</div>
+</nav>
+
+<section id="summary">
+<div class="container">
+
+<h2>Executive Conclusion</h2>
+
+<p class="subtitle">
+The public evidence points to Barkath Co-Ro Manufacturing as a beverage
+manufacturing operation centred primarily on Sunquick fruit drink
+concentrates and ready-to-drink beverages.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<h3>Core Business</h3>
+<p>
+Barkath Co-Ro Manufacturing appears primarily to manufacture
+<strong>Sunquick fruit drink concentrates and ready-to-drink beverages</strong>,
+rather than the wider range of products associated with the Barkath Group.
+</p>
+</div>
+
+<div class="card">
+<h3>Operational Complexity</h3>
+<p>
+Management is likely dealing with multiple flavours, packaging formats,
+production lines and export-market requirements, creating significant
+planning and changeover complexity.
+</p>
+</div>
+
+<div class="card">
+<h3>Management Priority</h3>
+<p>
+The most useful management view should integrate
+<strong>food safety, production effectiveness, yield, materials,
+maintenance, inventory, service and cost</strong>.
+</p>
+</div>
+
+</div>
+
+<div class="callout">
+<strong>Management implication:</strong>
+The objective should not be to create the largest possible dashboard.
+Management needs a small number of connected indicators that explain
+whether the plant is delivering the plan, where capacity is being lost,
+what customer demand is at risk and what action is required.
+</div>
+
+<h3>12 Critical KPI Families</h3>
+
+<div class="grid">
+
+<div class="card"><div class="metric-number">01</div>Food Safety & Halal Control</div>
+<div class="card"><div class="metric-number">02</div>Customer OTIF & Fill Rate</div>
+<div class="card"><div class="metric-number">03</div>Good-Product Yield</div>
+<div class="card"><div class="metric-number">04</div>Product & Packaging Loss</div>
+<div class="card"><div class="metric-number">05</div>Overall Equipment Effectiveness</div>
+<div class="card"><div class="metric-number">06</div>Schedule Attainment</div>
+<div class="card"><div class="metric-number">07</div>Material Readiness</div>
+<div class="card"><div class="metric-number">08</div>Right-First-Time Quality</div>
+<div class="card"><div class="metric-number">09</div>Downtime & Maintenance</div>
+<div class="card"><div class="metric-number">10</div>Inventory Health</div>
+<div class="card"><div class="metric-number">11</div>Traceability</div>
+<div class="card"><div class="metric-number">12</div>Conversion Cost & Productivity</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="company">
+<div class="container">
+
+<h2>1. Company-Specific Operational Profile</h2>
+
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Evidence-Based Finding</th>
+<th>Operational Implication</th>
+<th>Confidence</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td><strong>Core products</strong></td>
+<td>
+Public information identifies Sunquick fruit drink concentrates and
+ready-to-drink beverages.
+</td>
+<td>
+At least two product and packaging families require different production,
+quality and planning logic.
+</td>
+<td><span class="badge high">High</span></td>
+</tr>
+
+<tr>
+<td><strong>Ownership</strong></td>
+<td>
+Joint venture between the Malaysian Barkath business and Denmark-based CO-RO.
+</td>
+<td>
+Product, recipe, quality and technology governance may involve both local
+and international requirements.
+</td>
+<td><span class="badge high">High</span></td>
+</tr>
+
+<tr>
+<td><strong>Manufacturing location</strong></td>
+<td>Public sources locate the operation in Butterworth, Penang.</td>
+<td>
+The available evidence supports one principal manufacturing location.
+</td>
+<td><span class="badge high">High</span></td>
+</tr>
+
+<tr>
+<td><strong>Historical production footprint</strong></td>
+<td>
+Historical Barkath information described a multi-line manufacturing facility.
+</td>
+<td>
+This suggests meaningful line scheduling and changeover complexity, although
+current line count and capacity require internal validation.
+</td>
+<td><span class="badge medium">Historical</span></td>
+</tr>
+
+<tr>
+<td><strong>Markets</strong></td>
+<td>
+Public industry information identifies Malaysia and several Southeast Asian
+and regional export markets.
+</td>
+<td>
+Production planning may need to accommodate country-specific SKUs,
+packaging, labels and regulatory requirements.
+</td>
+<td><span class="badge medium">Medium-High</span></td>
+</tr>
+
+<tr>
+<td><strong>Quality systems</strong></td>
+<td>
+Public company and industry information references Halal, HACCP and
+ISO 9001:2015.
+</td>
+<td>
+Food safety, process control, traceability and quality-system compliance
+should be visible in management reporting.
+</td>
+<td><span class="badge medium">Validate Scope</span></td>
+</tr>
+
+</tbody>
+</table>
+
+</div>
+</section>
+
+<section id="operations">
+<div class="container">
+
+<h2>2. Reconstructed Operating Model</h2>
+
+<p class="subtitle">
+The following process combines publicly supported company information with
+standard beverage-manufacturing practices. Inferred stages should be
+validated against Barkath Co-Ro's actual plant configuration.
+</p>
+
+<div class="process">
+
+<div class="process-step">Supplier Inputs</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Receiving & Lot Control</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Raw Material Storage</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Ingredient Preparation</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Batching & Blending</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Processing</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Filling & Sealing</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Packing</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Finished Goods</div>
+<div class="arrow">→</div>
+
+<div class="process-step">Distribution</div>
+
+</div>
+
+<h3>Process-to-KPI Map</h3>
+
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Status</th>
+<th>Management Control</th>
+<th>Primary KPI</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>Supplier & Material Receipt</td>
+<td><span class="badge inferred">Industry Inference</span></td>
+<td>Ingredient, packaging, supplier-lot and specification verification</td>
+<td>Incoming Acceptance / Material Availability</td>
+</tr>
+
+<tr>
+<td>Raw Material Storage</td>
+<td><span class="badge inferred">Industry Inference</span></td>
+<td>Lot status, shelf life and packaging integrity</td>
+<td>Days of Cover / Ageing</td>
+</tr>
+
+<tr>
+<td>Ingredient Preparation</td>
+<td><span class="badge inferred">Industry Inference</span></td>
+<td>Recipe staging and ingredient accuracy</td>
+<td>Batch Issue Accuracy</td>
+</tr>
+
+<tr>
+<td>Batching & Blending</td>
+<td><span class="badge inferred">Strong Inference</span></td>
+<td>Recipe accuracy, Brix, acidity and volume reconciliation</td>
+<td>Right-First-Time / Yield</td>
+</tr>
+
+<tr>
+<td>Validated Processing</td>
+<td><span class="badge inferred">Industry Inference</span></td>
+<td>Validated process conditions</td>
+<td>CCP Compliance</td>
+</tr>
+
+<tr>
+<td>Filling & Sealing</td>
+<td><span class="badge verified">Product Format Verified</span></td>
+<td>Fill volume, seal integrity, rejects and coding</td>
+<td>OEE / Packaging Defects</td>
+</tr>
+
+<tr>
+<td>Quality Release</td>
+<td><span class="badge verified">Quality System Supported</span></td>
+<td>Specification compliance and release status</td>
+<td>First-Pass Release</td>
+</tr>
+
+<tr>
+<td>Traceability</td>
+<td><span class="badge inferred">Industry Requirement</span></td>
+<td>Input-to-output batch genealogy</td>
+<td>Traceability Completeness</td>
+</tr>
+
+<tr>
+<td>Finished Goods</td>
+<td><span class="badge inferred">Industry Inference</span></td>
+<td>FEFO, ageing and blocked stock</td>
+<td>Inventory Freshness</td>
+</tr>
+
+<tr>
+<td>Distribution</td>
+<td><span class="badge verified">Market Activity Verified</span></td>
+<td>Order completion and delivery performance</td>
+<td>OTIF</td>
+</tr>
+
+</tbody>
+</table>
+
+</div>
+</section>
+
+<section id="kpis">
+<div class="container">
+
+<h2>3. Prioritised Management KPI Framework</h2>
+
+<p class="subtitle">
+The KPIs below are designed to answer management questions, rather than
+simply report operational activity.
+</p>
+
+<div class="grid">
+
+<div class="card kpi">
+<h3>1. Food Safety & Halal Control</h3>
+<p><strong>Measures:</strong> CCP compliance, deviations, corrective actions and compliance exceptions.</p>
+<p><strong>Why:</strong> Protects consumers, certification status and licence to operate.</p>
+<p><strong>Decision:</strong> Release, hold, investigate or stop production.</p>
+</div>
+
+<div class="card kpi">
+<h3>2. OTIF & Fill Rate</h3>
+<p><strong>Measures:</strong> Orders delivered on time and in full.</p>
+<p><strong>Why:</strong> Shows whether production, inventory and logistics are collectively serving demand.</p>
+<p><strong>Decision:</strong> Prioritise production, inventory or customer orders.</p>
+</div>
+
+<div class="card kpi">
+<h3>3. Good-Product Yield</h3>
+<p><strong>Measures:</strong> Saleable output compared with theoretical output from issued materials.</p>
+<p><strong>Why:</strong> Exposes ingredient and process losses.</p>
+<p><strong>Decision:</strong> Investigate formulation, process or equipment losses.</p>
+</div>
+
+<div class="card kpi">
+<h3>4. Product & Packaging Loss</h3>
+<p><strong>Measures:</strong> Ingredient, beverage and packaging losses by cause.</p>
+<p><strong>Why:</strong> Converts operational waste into financial impact.</p>
+<p><strong>Decision:</strong> Target the largest avoidable loss categories.</p>
+</div>
+
+<div class="card kpi">
+<h3>5. Overall Equipment Effectiveness</h3>
+<p><strong>Formula:</strong> Availability × Performance × Quality.</p>
+<p><strong>Why:</strong> Explains whether capacity is being lost through downtime, speed or rejects.</p>
+<p><strong>Decision:</strong> Focus improvement and maintenance resources.</p>
+</div>
+
+<div class="card kpi">
+<h3>6. Schedule Attainment</h3>
+<p><strong>Measures:</strong> Good quantity completed against scheduled quantity.</p>
+<p><strong>Why:</strong> Shows whether the plant is executing the production plan.</p>
+<p><strong>Decision:</strong> Re-plan capacity, labour, materials or maintenance.</p>
+</div>
+
+<div class="card kpi">
+<h3>7. Material Readiness</h3>
+<p><strong>Measures:</strong> Scheduled orders with all required materials available before production.</p>
+<p><strong>Why:</strong> Ingredients or packaging shortages can stop otherwise available lines.</p>
+<p><strong>Decision:</strong> Expedite supply or resequence production.</p>
+</div>
+
+<div class="card kpi">
+<h3>8. Right-First-Time Quality</h3>
+<p><strong>Measures:</strong> Batches meeting specification without adjustment or rework.</p>
+<p><strong>Why:</strong> Detects process instability before it becomes waste.</p>
+<p><strong>Decision:</strong> Correct recipe, dosing or process-control problems.</p>
+</div>
+
+<div class="card kpi">
+<h3>9. Downtime & Maintenance</h3>
+<p><strong>Measures:</strong> Unplanned downtime, MTBF, MTTR and preventive-maintenance completion.</p>
+<p><strong>Why:</strong> Identifies reliability constraints.</p>
+<p><strong>Decision:</strong> Prioritise repairs, spares and maintenance windows.</p>
+</div>
+
+<div class="card kpi">
+<h3>10. Inventory Health</h3>
+<p><strong>Measures:</strong> Days of cover, ageing, blocked stock and expiry exposure.</p>
+<p><strong>Why:</strong> Balances customer service against working capital and obsolescence.</p>
+<p><strong>Decision:</strong> Build, consume, transfer or reduce inventory.</p>
+</div>
+
+<div class="card kpi">
+<h3>11. Traceability</h3>
+<p><strong>Measures:</strong> Complete ingredient-to-customer batch genealogy and recall retrieval time.</p>
+<p><strong>Why:</strong> Limits exposure during quality incidents.</p>
+<p><strong>Decision:</strong> Determine affected batches and customers quickly.</p>
+</div>
+
+<div class="card kpi">
+<h3>12. Conversion Cost & Productivity</h3>
+<p><strong>Measures:</strong> Conversion cost per 1,000 good litres or standard case and output per labour hour.</p>
+<p><strong>Why:</strong> Converts plant performance into business economics.</p>
+<p><strong>Decision:</strong> Evaluate overtime, staffing, improvement and investment.</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="management">
+<div class="container">
+
+<div class="executive">
+
+<h2>4. Management Performance Hierarchy</h2>
+
+<div class="executive-grid">
+
+<div>
+<h3>Senior Management</h3>
+<p>Monthly outcomes and forward-looking risks.</p>
+
+<ul>
+<li>OTIF and customer service</li>
+<li>Food-safety and Halal status</li>
+<li>Yield and total loss value</li>
+<li>Conversion cost</li>
+<li>Plant OEE</li>
+<li>Available capacity</li>
+<li>Inventory health</li>
+<li>Demand versus capacity outlook</li>
+<li>Safety performance</li>
+</ul>
+</div>
+
+<div>
+<h3>Plant & Operations Management</h3>
+<p>Daily and weekly leading indicators.</p>
+
+<ul>
+<li>Schedule attainment by line</li>
+<li>Downtime by cause</li>
+<li>Line performance rate</li>
+<li>Right-first-time batches</li>
+<li>Brix and specification exceptions</li>
+<li>Packaging rejects</li>
+<li>Product loss</li>
+<li>Material shortages</li>
+<li>CIP and line-release status</li>
+<li>Maintenance compliance</li>
+<li>Quality holds</li>
+<li>Labour deployment</li>
+</ul>
+
+</div>
+</div>
+
+</div>
+
+<div class="callout">
+<strong>The critical design principle is drill-down integrity.</strong><br><br>
+
+OTIF Miss
+→ Production Order Incomplete
+→ Schedule Miss
+→ Filler Downtime
+→ Recurring Seal Fault
+→ Preventive Maintenance Task Overdue
+
+<br><br>
+
+Management should be able to move from the business outcome to the
+operational cause without manually reconciling multiple reports.
+</div>
+
+</div>
+</section>
+
+<section id="cadence">
+<div class="container">
+
+<h2>5. Recommended Management Cadence</h2>
+
+<div class="cadence">
+
+<div class="shift">
+<h3>Every Shift</h3>
+<strong>Control execution</strong>
+<p>
+Safety, CCP status, output versus schedule, downtime, loss, quality and
+next-shift material readiness.
+</p>
+</div>
+
+<div class="daily">
+<h3>Daily</h3>
+<strong>Protect tomorrow's plan</strong>
+<p>
+Constraint lines, quality holds, maintenance priorities, shortages,
+labour coverage and dispatch risk.
+</p>
+</div>
+
+<div class="weekly">
+<h3>Weekly</h3>
+<strong>Stabilise the plant</strong>
+<p>
+OEE loss Pareto, yield, schedule attainment, maintenance compliance,
+quality recurrence and capacity outlook.
+</p>
+</div>
+
+<div class="monthly">
+<h3>Monthly</h3>
+<strong>Plan the business</strong>
+<p>
+Service, demand, capacity, inventory, conversion cost, major risks and
+investment requirements.
+</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="benchmark">
+<div class="container">
+
+<h2>6. Industry Benchmarking Interpretation</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>Universal Manufacturing</h3>
+<ul>
+<li>OEE</li>
+<li>Schedule attainment</li>
+<li>Downtime</li>
+<li>Maintenance compliance</li>
+<li>Labour productivity</li>
+<li>Conversion cost</li>
+<li>Safety</li>
+<li>OTIF</li>
+<li>Inventory coverage</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Food Manufacturing</h3>
+<ul>
+<li>CCP compliance</li>
+<li>Product holds</li>
+<li>Corrective-action closure</li>
+<li>Incoming-lot acceptance</li>
+<li>Batch traceability</li>
+<li>Complaint exposure</li>
+<li>Recall readiness</li>
+<li>CIP and hygiene compliance</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Especially Relevant to Barkath Co-Ro</h3>
+<ul>
+<li>Brix / formulation right-first-time</li>
+<li>Fruit concentrate usage variance</li>
+<li>Flavour changeover loss</li>
+<li>Carton and bottle rejects</li>
+<li>Packaging-material readiness</li>
+<li>Market-specific SKU availability</li>
+<li>Seasonal capacity planning</li>
+<li>Water and energy per good litre</li>
+</ul>
+</div>
+
+</div>
+
+<div class="callout">
+<strong>Important:</strong>
+Generic "world-class" KPI targets should not simply be copied into the
+Barkath Co-Ro operation. Product mix, equipment age, packaging format,
+planned production time and quality requirements can materially change
+appropriate performance levels. The plant should establish its own
+baseline and loss tree first.
+</div>
+
+</div>
+</section>
+
+<section id="gaps">
+<div class="container">
+
+<h2>7. Information Required for Internal Validation</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Information Gap</th>
+<th>Internal Data Required</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>Current production lines</td>
+<td>Asset register, line layouts, rated speeds and packaging formats</td>
+</tr>
+
+<tr>
+<td>Actual capacity</td>
+<td>Sustainable production rate by SKU, shift calendar and constraint map</td>
+</tr>
+
+<tr>
+<td>Process route</td>
+<td>Approved process flows, recipes, HACCP plans, CCPs and CIP programmes</td>
+</tr>
+
+<tr>
+<td>Product scope</td>
+<td>Active SKU master, market variants and contract-manufactured products</td>
+</tr>
+
+<tr>
+<td>Materials</td>
+<td>Bills of material, suppliers, lead times, shelf lives and Halal documentation</td>
+</tr>
+
+<tr>
+<td>Performance baseline</td>
+<td>12 months of production, downtime, scrap, rework, quality and maintenance data</td>
+</tr>
+
+<tr>
+<td>Planning model</td>
+<td>Forecasts, campaign calendar, frozen horizon and safety-stock rules</td>
+</tr>
+
+<tr>
+<td>Warehouse</td>
+<td>Storage capacity, FEFO rules, blocked stock and dispatch processes</td>
+</tr>
+
+<tr>
+<td>Certification</td>
+<td>Current certificates, scope, expiry dates and audit findings</td>
+</tr>
+
+<tr>
+<td>Traceability</td>
+<td>Lot structure, pallet aggregation and mock-recall results</td>
+</tr>
+
+<tr>
+<td>Cost</td>
+<td>Ingredient, packaging, labour, utilities, maintenance and waste costs</td>
+</tr>
+
+<tr>
+<td>Systems</td>
+<td>ERP, production, quality, warehouse and maintenance-system architecture</td>
+</tr>
+
+</tbody>
+</table>
+
+</div>
+</section>
+
+<section>
+<div class="container">
+
+<h2>Management Takeaway</h2>
+
+<div class="callout">
+
+Barkath Co-Ro should be viewed as a
+<strong>multi-flavour beverage conversion and packaging operation</strong>
+where quality assurance, material availability, equipment reliability,
+inventory and customer service are tightly connected.
+
+<br><br>
+
+The first priority should therefore not be building a large dashboard.
+
+<br><br>
+
+Management first needs:
+
+<ol>
+<li>A governed KPI dictionary</li>
+<li>One agreed definition of good production output</li>
+<li>One consistent OEE time model</li>
+<li>Reliable batch-level traceability</li>
+<li>Clear links between production losses and financial impact</li>
+<li>A forward-looking demand, material and capacity view</li>
+</ol>
+
+The resulting management system should answer four questions:
+
+<strong>
+What is happening?<br>
+Why is it happening?<br>
+What is at risk?<br>
+What decision should management make?
+</strong>
+
+</div>
+
+</div>
+</section>
+
+<footer>
+<div class="container">
+<strong>Barkath Co-Ro Manufacturing Sdn Bhd</strong><br>
+Operational Performance Research & Management KPI Framework<br><br>
+
+This page is based on the previously completed Barkath Co-Ro research.
+Publicly verified information and industry-based operational inference
+have been deliberately distinguished. Internal operational data is
+required before establishing performance targets or confirming the
+proposed process model.
+</div>
+</footer>
+
+</body>
+</html>
