@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bowel Mechanics Simulator v1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* Custom animations for UI feedback */
+        @keyframes pulse-danger {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .danger-pulse {
+            animation: pulse-danger 1s infinite;
+        }
+        .btn-strategy {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-strategy:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- Header & Telemetry Top Bar -->
+    <header class="max-w-6xl w-full mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded">Biomechanical Lab</span>
+                <span class="text-xs text-slate-400 mono">REV 1.04-EMERGENCY</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1">
+                20m Upstairs Emergency: <span class="text-amber-400">Walk vs. Run</span>
+            </h1>
+        </div>
+
+        <!-- Live Telemetry Readouts -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full md:w-auto bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-lg">
+            <div class="flex flex-col">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Distance</span>
+                <span id="hud-dist" class="text-lg sm:text-xl font-bold mono text-sky-400">0.0 / 20.0m</span>
+            </div>
+            <div class="flex flex-col border-l border-slate-800 pl-3">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Vertical G-Jolt</span>
+                <span id="hud-gforce" class="text-lg sm:text-xl font-bold mono text-emerald-400">1.00 G</span>
+            </div>
+            <div class="flex flex-col border-l border-slate-800 pl-3">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Elapsed</span>
+                <span id="hud-time" class="text-lg sm:text-xl font-bold mono text-slate-200">0.0s</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Simulation Stage -->
+    <main class="max-w-6xl w-full mx-auto my-4 flex-1 flex flex-col gap-4">
+        
+        <!-- Critical Meters Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Sphincter Integrity / Containment Meter -->
+            <div id="integrity-card" class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-md transition-colors">
+                <div class="flex justify-between items-center mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold uppercase tracking-wide text-slate-200">🛡️ Containment Integrity</span>
+                        <span id="clench-badge" class="hidden px-2 py-0.5 text-[10px] font-bold bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 rounded-full">MAX CLENCH ACTIVE</span>
+                    </div>
+                    <span id="integrity-val" class="text-base font-extrabold mono text-emerald-400">100%</span>
+                </div>
+                <div class="w-full h-4 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                    <div id="integrity-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-75" style="width: 100%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                    <span>0% (Catastrophe)</span>
+                    <span id="pressure-rate-text">Drain: Nominal</span>
+                    <span>100% (Sealed)</span>
+                </div>
+            </div>
+
+            <!-- Vertical Oscillation Oscilloscope -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-md flex flex-col justify-between">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-sm font-bold uppercase tracking-wide text-slate-200">📉 Pelvic Vertical Acceleration</span>
+                    <span id="gait-label" class="text-xs font-semibold mono text-amber-400">IDLE</span>
+                </div>
+                <div class="relative w-full h-10 bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                    <canvas id="oscilloscope-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2D Stickman Canvas Viewport -->
+        <div class="relative w-full h-[340px] sm:h-[400px] bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+            <canvas id="sim-canvas"></canvas>
+
+            <!-- Interactive In-Run Clench Booster Button (Floating Overlay) -->
+            <div id="in-run-controls" class="hidden absolute bottom-4 right-4 flex items-center gap-2 z-10">
+                <button id="btn-clench" class="px-4 py-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold rounded-xl shadow-lg border border-indigo-400/40 flex items-center gap-2 transition transform active:scale-95">
+                    <span>😬</span>
+                    <div class="text-left leading-tight">
+                        <div class="text-xs sm:text-sm">HOLD TO CLENCH HARDER</div>
+                        <div class="text-[10px] text-indigo-200 font-normal">Reduces leak rate (Slows pace 15%)</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Post-Run Outcome Overlay Modal -->
+            <div id="outcome-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+                <div class="max-w-lg w-full bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl text-center">
+                    <div id="outcome-icon" class="text-5xl mb-3">🏆</div>
+                    <h2 id="outcome-title" class="text-2xl font-extrabold text-white mb-2">SWEET RELIEF!</h2>
+                    <p id="outcome-subtitle" class="text-sm text-slate-300 mb-4 leading-relaxed"></p>
+                    
+                    <!-- Physics Breakdown Box -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-left mb-5 space-y-2 text-xs sm:text-sm">
+                        <div class="font-bold text-amber-400 uppercase tracking-wider text-xs mb-1">Biomechanical Post-Mortem:</div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Strategy Used:</span>
+                            <span id="stat-strategy" class="font-bold text-white mono">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Peak Vertical G-Force:</span>
+                            <span id="stat-peak-g" class="font-bold text-rose-400 mono">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Transit Time:</span>
+                            <span id="stat-time" class="font-bold text-sky-400 mono">-</span>
+                        </div>
+                        <p id="stat-explanation" class="text-xs text-slate-300 pt-2 border-t border-slate-800/80 italic"></p>
+                    </div>
+
+                    <button id="btn-reset" class="w-full py-3 px-6 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow-lg transition cursor-pointer">
+                        🔄 Test Another Strategy
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Control Deck -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Locomotion Protocol (Can switch mid-transit!):</span>
+                <span class="text-xs text-slate-400">💡 Tip: Hold <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">SPACE</kbd> or the Clench button on stairs!</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- Strategy 1: Casual Walk -->
+                <button onclick="selectStrategy('casual')" id="strat-casual" class="btn-strategy text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 hover:border-sky-500/50 flex flex-col justify-between">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-base text-sky-400">🚶 Casual Stroll</span>
+                        <span class="text-xs mono px-2 py-0.5 rounded bg-slate-950 text-slate-300">1.1 m/s</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-2">Relaxed stride, low vertical bounce, zero urgency.</p>
+                    <div class="flex items-center gap-3 text-[11px] mono text-slate-400">
+                        <span>Bounce: <b class="text-emerald-400">Low</b></span>
+                        <span>Time Risk: <b class="text-rose-400">Extreme</b></span>
+                    </div>
+                </button>
+
+                <!-- Strategy 2: Controlled Speed-Walk (Optimal) -->
+                <button onclick="selectStrategy('speedwalk')" id="strat-speedwalk" class="btn-strategy text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 hover:border-emerald-500/50 flex flex-col justify-between">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-base text-emerald-400">🐧 Penguin Speed-Walk</span>
+                        <span class="text-xs mono px-2 py-0.5 rounded bg-slate-950 text-slate-300">2.2 m/s</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-2">Short gliding steps, knees bent, glutes locked tight.</p>
+                    <div class="flex items-center gap-3 text-[11px] mono text-slate-400">
+                        <span>Bounce: <b class="text-emerald-400">Minimal</b></span>
+                        <span>Stair Grip: <b class="text-emerald-400">High</b></span>
+                    </div>
+                </button>
+
+                <!-- Strategy 3: Panic Sprint -->
+                <button onclick="selectStrategy('run')" id="strat-run" class="btn-strategy text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 hover:border-rose-500/50 flex flex-col justify-between">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-base text-rose-400">🏃 Panic Full-Sprint</span>
+                        <span class="text-xs mono px-2 py-0.5 rounded bg-slate-950 text-slate-300">4.2 m/s</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-2">All-out dash! Massive vertical impact & stair trip hazard.</p>
+                    <div class="flex items-center gap-3 text-[11px] mono text-slate-400">
+                        <span>Bounce: <b class="text-rose-400">2.8 G Spike!</b></span>
+                        <span>Trip Risk: <b class="text-rose-400">High</b></span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * BOWEL MECHANICS SIMULATOR v1.0
+         * Physics & Biomechanical Stickman Simulation
+         */
+
+        // --- Canvas Setup ---
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const oscCanvas = document.getElementById('oscilloscope-canvas');
+        const oscCtx = oscCanvas.getContext('2d');
+
+        // Resize handling for sharp HiDPI rendering
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const oscRect = oscCanvas.parentElement.getBoundingClientRect();
+            oscCanvas.width = oscRect.width * dpr;
+            oscCanvas.height = oscRect.height * dpr;
+            oscCtx.scale(dpr, dpr);
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        // --- Simulation Constants & Course Geometry ---
+        // Total distance = 20.0 meters
+        // Segment 1: 0m to 9.0m -> Ground Floor Corridor
+        // Segment 2: 9.0m to 15.0m -> Flight of Stairs (6m horizontal run, climbs 1 floor)
+        // Segment 3: 15.0m to 20.0m -> Upper Hallway to Toilet Door
+        const COURSE = {
+            totalDist: 20.0,
+            stairsStart: 9.0,
+            stairsEnd: 15.0,
+            numSteps: 12
+        };
+
+        // Strategy Biomechanical Profiles
+        const STRATEGIES = {
+            casual: {
+                id: 'casual',
+                name: 'Casual Stroll',
+                speed: 1.15,          // m/s (Takes ~17.4s -> too slow!)
+                bounceAmp: 0.08,      // Low vertical oscillation
+                stepFreq: 1.8,        // Steps per second
+                baseLeakRate: 6.4,    // % integrity lost per second naturally
+                bounceMultiplier: 1.5,// Minimal impact penalty
+                stairPenalty: 1.1,
+                tripChancePerSec: 0.0,
+                postureLean: 0.05,
+                kneeBend: 0.1
+            },
+            speedwalk: {
+                id: 'speedwalk',
+                name: 'Controlled Speed-Walk ("Penguin Shuffle")',
+                speed: 2.25,          // m/s (Takes ~8.9s -> arrives with ~10-18% left!)
+                bounceAmp: 0.05,      // Gliding gait minimizes vertical jolt
+                stepFreq: 4.2,        // Rapid short steps
+                baseLeakRate: 6.4,
+                bounceMultiplier: 1.2,// Glute clench + smooth gait absorbs shock
+                stairPenalty: 1.15,   // Careful step-by-step climb
+                tripChancePerSec: 0.01,
+                postureLean: 0.18,
+                kneeBend: 0.35        // Bent knees act as shock absorbers
+            },
+            run: {
+                id: 'run',
+                name: 'Panic Full-Sprint',
+                speed: 4.1,           // m/s (Fast, but destructive)
+                bounceAmp: 0.85,      // Huge airborne vertical bounce
+                stepFreq: 3.6,        // Heavy pounding footfalls
+                baseLeakRate: 6.4,
+                bounceMultiplier: 11.5,// Downward G-force hammers pelvic floor
+                stairPenalty: 1.85,   // Double-step stair lunges cause massive jolts
+                tripChancePerSec: 0.42,// High probability of catching toe on stairs
+                postureLean: 0.38,
+                kneeBend: 0.2
+            }
+        };
+
+        // --- Simulation State ---
+        let state = {
+            status: 'IDLE', // IDLE, RUNNING, VICTORY, FAILED_LEAK, FAILED_TRIP
+            strategy: null,
+            distance: 0,          // 0 to 20 meters
+            time: 0,              // seconds elapsed
+            integrity: 100.0,     // 100% down to 0%
+            currentG: 1.0,        // Instantaneous vertical G-force
+            peakG: 1.0,
+            stepPhase: 0,         // Radians for limb & bounce cycle
+            isClenching: false,   // Manual boost state
+            gHistory: new Array(90).fill(1.0),
+            particles: [],
+            sweatDrops: [],
+            tripProgress: 0,      // Animation timer for tripping
+            doorOpenProgress: 0,  // Animation timer for toilet door
+            lastTimestamp: 0
+        };
+
+        // --- DOM Elements ---
+        const hudDist = document.getElementById('hud-dist');
+        const hudGforce = document.getElementById('hud-gforce');
+        const hudTime = document.getElementById('hud-time');
+        const integrityVal = document.getElementById('integrity-val');
+        const integrityBar = document.getElementById('integrity-bar');
+        const integrityCard = document.getElementById('integrity-card');
+        const pressureRateText = document.getElementById('pressure-rate-text');
+        const gaitLabel = document.getElementById('gait-label');
+        const inRunControls = document.getElementById('in-run-controls');
+        const clenchBadge = document.getElementById('clench-badge');
+        const btnClench = document.getElementById('btn-clench');
+        const outcomeOverlay = document.getElementById('outcome-overlay');
+
+        // --- Input & Controls ---
+        function selectStrategy(stratKey) {
+            if (state.status === 'VICTORY' || state.status.startsWith('FAILED')) {
+                resetSimulation();
+            }
+
+            state.strategy = STRATEGIES[stratKey];
+            
+            // Highlight active button
+            ['casual', 'speedwalk', 'run'].forEach(k => {
+                const btn = document.getElementById(`strat-${k}`);
+                if (k === stratKey) {
+                    btn.classList.add('ring-2', 'ring-amber-400', 'bg-slate-800');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-amber-400', 'bg-slate-800');
+                }
+            });
+
+            if (state.status === 'IDLE') {
+                state.status = 'RUNNING';
+                inRunControls.classList.remove('hidden');
+            }
+        }
+
+        function setClench(active) {
+            state.isClenching = active;
+            if (active && state.status === 'RUNNING') {
+                clenchBadge.classList.remove('hidden');
+                btnClench.classList.add('ring-2', 'ring-white', 'bg-indigo-500');
+            } else {
+                clenchBadge.classList.add('hidden');
+                btnClench.classList.remove('ring-2', 'ring-white', 'bg-indigo-500');
+            }
+        }
+
+        // Mouse & Touch listeners for manual clench button
+        btnClench.addEventListener('mousedown', () => setClench(true));
+        btnClench.addEventListener('mouseup', () => setClench(false));
+        btnClench.addEventListener('mouseleave', () => setClench(false));
+        btnClench.addEventListener('touchstart', (e) => { e.preventDefault(); setClench(true); });
+        btnClench.addEventListener('touchend', (e) => { e.preventDefault(); setClench(false); });
+
+        // Keyboard shortcuts (Spacebar = Clench, 1/2/3 = Strategies, R = Reset)
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                setClench(true);
+            } else if (e.key === '1') {
+                selectStrategy('casual');
+            } else if (e.key === '2') {
+                selectStrategy('speedwalk');
+            } else if (e.key === '3') {
+                selectStrategy('run');
+            } else if (e.key.toLowerCase() === 'r') {
+                resetSimulation();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                setClench(false);
+            }
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', resetSimulation);
+
+        function resetSimulation() {
+            state.status = 'IDLE';
+            state.strategy = null;
+            state.distance = 0;
+            state.time = 0;
+            state.integrity = 100.0;
+            state.currentG = 1.0;
+            state.peakG = 1.0;
+            state.stepPhase = 0;
+            state.isClenching = false;
+            state.gHistory = new Array(90).fill(1.0);
+            state.particles = [];
+            state.sweatDrops = [];
+            state.tripProgress = 0;
+            state.doorOpenProgress = 0;
+
+            outcomeOverlay.classList.add('hidden');
+            inRunControls.classList.add('hidden');
+            integrityCard.classList.remove('danger-pulse', 'border-red-500');
+
+            ['casual', 'speedwalk', 'run'].forEach(k => {
+                document.getElementById(`strat-${k}`).classList.remove('ring-2', 'ring-amber-400', 'bg-slate-800');
+            });
+
+            updateHUD(0);
+        }
+
+        // --- Particle Systems (Sweat, Relief Stars, Hazard Cloud) ---
+        function spawnSweat(x, y) {
+            state.sweatDrops.push({
+                x: x + (Math.random() - 0.5) * 16,
+                y: y - 10,
+                vx: (Math.random() - 0.7) * 45,
+                vy: -20 - Math.random() * 30,
+                life: 0.7
+            });
+        }
+
+        function spawnOutcomeParticles(x, y, type) {
+            const count = type === 'VICTORY' ? 35 : 45;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 40 + Math.random() * 140;
+                state.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - (type === 'VICTORY' ? 40 : 20),
+                    size: type === 'VICTORY' ? (4 + Math.random() * 5) : (8 + Math.random() * 14),
+                    color: type === 'VICTORY' 
+                        ? ['#34d399', '#fbbf24', '#38bdf8', '#a78bfa'][Math.floor(Math.random() * 4)]
+                        : ['#78350f', '#92400e', '#451a03', '#65a30d'][Math.floor(Math.random() * 4)],
+                    life: 1.0 + Math.random() * 0.8,
+                    type
+                });
+            }
+        }
+
+        // --- Physics & Simulation Step ---
+        function updatePhysics(dt) {
+            // Update particles regardless of state
+            state.particles.forEach(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                if (p.type === 'VICTORY') p.vy += 180 * dt; // Gravity on confetti
+                else p.vy -= 15 * dt; // Gas cloud rises slowly
+                p.life -= dt * 0.8;
+            });
+            state.particles = state.particles.filter(p => p.life > 0);
+
+            state.sweatDrops.forEach(s => {
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                s.vy += 220 * dt;
+                s.life -= dt;
+            });
+            state.sweatDrops = state.sweatDrops.filter(s => s.life > 0);
+
+            if (state.status === 'VICTORY') {
+                state.doorOpenProgress = Math.min(1, state.doorOpenProgress + dt * 4);
+                return;
+            }
+            if (state.status === 'FAILED_TRIP') {
+                state.tripProgress = Math.min(1, state.tripProgress + dt * 3.5);
+                return;
+            }
+            if (state.status !== 'RUNNING' || !state.strategy) {
+                state.gHistory.push(1.0);
+                state.gHistory.shift();
+                return;
+            }
+
+            const strat = state.strategy;
+            state.time += dt;
+
+            // Check if currently on stairs
+            const onStairs = state.distance >= COURSE.stairsStart && state.distance <= COURSE.stairsEnd;
+
+            // Speed calculation (clenching slows speed slightly to maintain pelvic lock)
+            const clenchSpeedFactor = state.isClenching ? 0.85 : 1.0;
+            const stairSpeedFactor = onStairs ? 0.78 : 1.0;
+            const effectiveSpeed = strat.speed * clenchSpeedFactor * stairSpeedFactor;
+
+            state.distance += effectiveSpeed * dt;
+
+            // Step cycle & Vertical Bounce G-force physics
+            state.stepPhase += strat.stepFreq * Math.PI * 2 * dt;
+            
+            // Vertical acceleration spikes at each foot strike (|sin(phase)|)
+            const strikeImpulse = Math.pow(Math.abs(Math.sin(state.stepPhase)), 3);
+            const stairMultiplier = onStairs ? strat.stairPenalty : 1.0;
+            const clenchDampening = state.isClenching ? 0.75 : 1.0;
+
+            const bounceG = strat.bounceAmp * strikeImpulse * stairMultiplier * clenchDampening * 2.2;
+            state.currentG = 1.0 + bounceG;
+            if (state.currentG > state.peakG) state.peakG = state.currentG;
+
+            state.gHistory.push(state.currentG);
+            state.gHistory.shift();
+
+            // Stair Trip Hazard Check (Running up stairs is perilous)
+            if (onStairs && strat.tripChancePerSec > 0) {
+                const tripRoll = Math.random();
+                if (tripRoll < strat.tripChancePerSec * dt) {
+                    triggerOutcome('FAILED_TRIP');
+                    return;
+                }
+            }
+
+            // Integrity Drain Equation:
+            // Base biological urgency + Vertical G-force hammering on pelvic floor
+            const joltDamage = (state.currentG - 1.0) * strat.bounceMultiplier;
+            const clenchProtection = state.isClenching ? 0.65 : 1.0;
+            const totalDrainPerSec = (strat.baseLeakRate + joltDamage) * clenchProtection;
+
+            state.integrity -= totalDrainPerSec * dt;
+
+            // Spawn anxiety sweat drops periodically
+            if (Math.random() < (100 - state.integrity) * 0.08 * dt) {
+                const pos = getStickmanScreenCoords();
+                spawnSweat(pos.x, pos.y - 45);
+            }
+
+            // Check Win / Loss Conditions
+            if (state.integrity <= 0) {
+                state.integrity = 0;
+                triggerOutcome('FAILED_LEAK');
+            } else if (state.distance >= COURSE.totalDist) {
+                state.distance = COURSE.totalDist;
+                triggerOutcome('VICTORY');
+            }
+
+            updateHUD(totalDrainPerSec);
+        }
+
+        function triggerOutcome(resultType) {
+            state.status = resultType;
+            inRunControls.classList.add('hidden');
+            setClench(false);
+
+            const pos = getStickmanScreenCoords();
+            if (resultType === 'VICTORY') {
+                spawnOutcomeParticles(pos.x + 15, pos.y - 30, 'VICTORY');
+            } else {
+                state.integrity = 0;
+                spawnOutcomeParticles(pos.x, pos.y - 15, 'FAIL');
+            }
+
+            updateHUD(0);
+
+            // Populate Post-Mortem Modal after short dramatic beat
+            setTimeout(() => {
+                const iconEl = document.getElementById('outcome-icon');
+                const titleEl = document.getElementById('outcome-title');
+                const subEl = document.getElementById('outcome-subtitle');
+                const statStrat = document.getElementById('stat-strategy');
+                const statPeakG = document.getElementById('stat-peak-g');
+                const statTime = document.getElementById('stat-time');
+                const statExp = document.getElementById('stat-explanation');
+
+                statStrat.textContent = state.strategy ? state.strategy.name : 'Unknown';
+                statPeakG.textContent = `${state.peakG.toFixed(2)} G`;
+                statTime.textContent = `${state.time.toFixed(1)}s (${state.distance.toFixed(1)}m)`;
+
+                if (resultType === 'VICTORY') {
+                    iconEl.textContent = '🚽✨';
+                    titleEl.textContent = 'MISSION ACCOMPLISHED!';
+                    titleEl.className = 'text-2xl font-extrabold text-emerald-400 mb-2';
+                    subEl.textContent = `You cleared the bathroom door with ${state.integrity.toFixed(1)}% sphincter integrity to spare!`;
+                    statExp.textContent = 'Physics Verdict: By keeping your center of mass low and gliding smoothly ("The Penguin Shuffle"), you avoided vertical G-force spikes while maintaining enough horizontal velocity to beat the clock.';
+                } else if (resultType === 'FAILED_TRIP') {
+                    iconEl.textContent = '🤕💩';
+                    titleEl.textContent = 'STAIRCASE WIPEOUT!';
+                    titleEl.className = 'text-2xl font-extrabold text-rose-500 mb-2';
+                    subEl.textContent = `You tripped on the stairs at ${state.distance.toFixed(1)}m! The sudden impact instantaneously overwhelmed containment.`;
+                    statExp.textContent = 'Physics Verdict: Sprinting up stairs combines high horizontal momentum with narrow foot placement. A single misstep converts kinetic energy into a catastrophic floor impact.';
+                } else {
+                    iconEl.textContent = '☣️😱';
+                    titleEl.textContent = 'CONTAINMENT BREACH!';
+                    titleEl.className = 'text-2xl font-extrabold text-amber-500 mb-2';
+                    if (state.strategy && state.strategy.id === 'run') {
+                        subEl.textContent = `Your sprint generated violent vertical bouncing (${state.peakG.toFixed(2)} G), hammering your pelvic floor until failure at ${state.distance.toFixed(1)}m.`;
+                        statExp.textContent = 'Physics Verdict: Running creates an airborne flight phase. Every footstrike sends a shockwave upward through your core, multiplying downward fluid pressure.';
+                    } else {
+                        subEl.textContent = `You strolled too casually and ran out of time at ${state.distance.toFixed(1)}m!`;
+                        statExp.textContent = 'Physics Verdict: While gentle walking kept vertical G-forces near 1.0G, natural biological pressure buildup exceeded max capacity before you reached the stairs.';
+                    }
+                }
+
+                outcomeOverlay.classList.remove('hidden');
+            }, 650);
+        }
+
+        function updateHUD(drainRate) {
+            hudDist.textContent = `${state.distance.toFixed(1)} / 20.0m`;
+            hudGforce.textContent = `${state.currentG.toFixed(2)} G`;
+            hudTime.textContent = `${state.time.toFixed(1)}s`;
+
+            // Color code G-force
+            if (state.currentG > 1.8) {
+                hudGforce.className = 'text-lg sm:text-xl font-bold mono text-rose-500';
+            } else if (state.currentG > 1.3) {
+                hudGforce.className = 'text-lg sm:text-xl font-bold mono text-amber-400';
+            } else {
+                hudGforce.className = 'text-lg sm:text-xl font-bold mono text-emerald-400';
+            }
+
+            // Integrity bar & danger alerts
+            const pct = Math.max(0, state.integrity);
+            integrityVal.textContent = `${Math.round(pct)}%`;
+            integrityBar.style.width = `${pct}%`;
+
+            if (pct < 30) {
+                integrityVal.className = 'text-base font-extrabold mono text-rose-500';
+                integrityCard.classList.add('danger-pulse', 'border-red-500/70');
+            } else if (pct < 60) {
+                integrityVal.className = 'text-base font-extrabold mono text-amber-400';
+                integrityCard.classList.remove('danger-pulse', 'border-red-500/70');
+            } else {
+                integrityVal.className = 'text-base font-extrabold mono text-emerald-400';
+                integrityCard.classList.remove('danger-pulse', 'border-red-500/70');
+            }
+
+            if (state.status === 'RUNNING') {
+                pressureRateText.textContent = `Drain: -${drainRate.toFixed(1)}%/s`;
+                gaitLabel.textContent = state.strategy ? state.strategy.name.toUpperCase() : 'ACTIVE';
+            } else {
+                pressureRateText.textContent = 'Drain: Standby';
+                gaitLabel.textContent = state.status;
+            }
+        }
+
+        // --- Rendering Engine ---
+        function getLayoutMetrics() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            const padX = Math.max(36, w * 0.06);
+            const usableW = w - padX * 2;
+            const groundY = h - 48;
+            const upperY = Math.max(95, h * 0.34);
+
+            const x0 = padX;
+            const xStairsStart = padX + (COURSE.stairsStart / COURSE.totalDist) * usableW;
+            const xStairsEnd = padX + (COURSE.stairsEnd / COURSE.totalDist) * usableW;
+            const xEnd = padX + usableW;
+
+            return { w, h, padX, usableW, groundY, upperY, x0, xStairsStart, xStairsEnd, xEnd };
+        }
+
+        function getStickmanScreenCoords() {
+            const m = getLayoutMetrics();
+            const d = state.distance;
+            let x, y;
+
+            if (d <= COURSE.stairsStart) {
+                const t = d / COURSE.stairsStart;
+                x = m.x0 + t * (m.xStairsStart - m.x0);
+                y = m.groundY;
+            } else if (d <= COURSE.stairsEnd) {
+                const t = (d - COURSE.stairsStart) / (COURSE.stairsEnd - COURSE.stairsStart);
+                x = m.xStairsStart + t * (m.xStairsEnd - m.xStairsStart);
+                y = m.groundY - t * (m.groundY - m.upperY);
+            } else {
+                const t = (d - COURSE.stairsEnd) / (COURSE.totalDist - COURSE.stairsEnd);
+                x = m.xStairsEnd + t * (m.xEnd - m.xStairsEnd);
+                y = m.upperY;
+            }
+
+            return { x, y };
+        }
+
+        function drawEnvironment(m) {
+            // Subtle architectural blueprint grid
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+            ctx.lineWidth = 1;
+            const gridSize = 24;
+            for (let gx = 0; gx < m.w; gx += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, m.h);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy < m.h; gy += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(m.w, gy);
+                ctx.stroke();
+            }
+
+            // Floor & Staircase Structure
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Ground floor fill under stairs/hall
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(m.x0 - 15, m.groundY);
+            ctx.lineTo(m.xStairsStart, m.groundY);
+            ctx.lineTo(m.xStairsEnd, m.upperY);
+            ctx.lineTo(m.xEnd + 20, m.upperY);
+            ctx.lineTo(m.xEnd + 20, m.h);
+            ctx.lineTo(m.x0 - 15, m.h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw individual stair steps
+            const steps = COURSE.numSteps;
+            const stepW = (m.xStairsEnd - m.xStairsStart) / steps;
+            const stepH = (m.groundY - m.upperY) / steps;
+
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(m.x0 - 15, m.groundY);
+            ctx.lineTo(m.xStairsStart, m.groundY);
+
+            for (let i = 0; i < steps; i++) {
+                const sx = m.xStairsStart + i * stepW;
+                const sy = m.groundY - i * stepH;
+                ctx.lineTo(sx, sy - stepH);
+                ctx.lineTo(sx + stepW, sy - stepH);
+            }
+            ctx.lineTo(m.xEnd + 20, m.upperY);
+            ctx.stroke();
+
+            // Handrail along stairs
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(m.xStairsStart, m.groundY - 36);
+            ctx.lineTo(m.xStairsEnd, m.upperY - 36);
+            ctx.stroke();
+
+            // Distance Markers
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('0m START', m.x0, m.groundY + 20);
+            ctx.fillText('9m STAIRS', m.xStairsStart, m.groundY + 20);
+            ctx.fillText('15m LANDING', m.xStairsEnd, m.upperY + 22);
+            ctx.fillText('20m SANCTUARY', m.xEnd, m.upperY + 22);
+
+            // Draw Bathroom Door & Porcelain Throne at 20m
+            const doorW = 34;
+            const doorH = 66;
+            const doorX = m.xEnd - 12;
+            const doorY = m.upperY - doorH;
+
+            // Door frame
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(doorX, doorY, doorW, doorH);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(doorX, doorY, doorW, doorH);
+
+            // Glowing WC Sign above door
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.roundRect(doorX + 2, doorY - 22, doorW - 4, 16, 4);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.fillText('WC 🚽', doorX + doorW / 2, doorY - 11);
+
+            // Door Leaf (swings open on victory)
+            const openAngle = state.doorOpenProgress * 0.85;
+            const leafW = doorW * Math.cos(openAngle);
+            ctx.fillStyle = state.status === 'VICTORY' ? '#10b981' : '#334155';
+            ctx.fillRect(doorX, doorY, Math.max(4, leafW), doorH);
+        }
+
+        function drawStickman(pos) {
+            const strat = state.strategy;
+            const isRunning = state.status === 'RUNNING';
+            const isVictory = state.status === 'VICTORY';
+            const isTrip = state.status === 'FAILED_TRIP';
+            const isLeak = state.status === 'FAILED_LEAK';
+
+            // Vertical bounce offset driven by instantaneous G-force
+            const bouncePixels = isRunning ? (state.currentG - 1.0) * 14 : 0;
+            
+            ctx.save();
+            ctx.translate(pos.x, pos.y - bouncePixels);
+
+            // Handle Tripping Rotation
+            if (isTrip) {
+                const fallAngle = state.tripProgress * (Math.PI * 0.48);
+                ctx.translate(0, state.tripProgress * 12);
+                ctx.rotate(fallAngle);
+            }
+
+            // Posture calculations
+            const lean = isRunning ? strat.postureLean : (isVictory ? -0.05 : 0.05);
+            const crouch = isRunning ? strat.kneeBend * 8 : (state.isClenching ? 6 : 0);
+            const hipY = -28 + crouch;
+            const shoulderX = Math.sin(lean) * 24;
+            const shoulderY = hipY - Math.cos(lean) * 24;
+
+            // Stickman Body Color (shifts toward stressed red/amber as integrity drops)
+            let bodyColor = '#f8fafc';
+            if (isLeak || isTrip) bodyColor = '#fca5a5';
+            else if (state.integrity < 30) bodyColor = '#fda4af';
+            else if (state.integrity < 60) bodyColor = '#fde68a';
+
+            ctx.strokeStyle = bodyColor;
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // --- Legs Animation ---
+            const phase = state.stepPhase;
+            const strideAmp = !isRunning ? 0.12 : (strat.id === 'speedwalk' ? 0.35 : (strat.id === 'run' ? 0.85 : 0.5));
+            
+            for (let leg = 0; leg < 2; leg++) {
+                const legPhase = phase + (leg * Math.PI);
+                const swing = Math.sin(legPhase) * strideAmp;
+                const lift = Math.max(0, -Math.cos(legPhase)) * (strat && strat.id === 'run' ? 12 : 5);
+
+                const kneeX = Math.sin(swing) * 14 + (strat && strat.id === 'speedwalk' ? 4 : 2);
+                const kneeY = hipY + 14 - lift * 0.5;
+                const footX = Math.sin(swing * 1.1) * 18;
+                const footY = -lift;
+
+                ctx.beginPath();
+                ctx.moveTo(0, hipY);
+                ctx.lineTo(kneeX, kneeY);
+                ctx.lineTo(footX, footY);
+                ctx.stroke();
+            }
+
+            // --- Torso ---
+            ctx.beginPath();
+            ctx.moveTo(0, hipY);
+            ctx.lineTo(shoulderX, shoulderY);
+            ctx.stroke();
+
+            // Glute Clench Visual Stress Lines behind hips
+            if (isRunning || state.isClenching) {
+                ctx.strokeStyle = state.isClenching ? '#818cf8' : '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(-6, hipY + 2, 7, Math.PI * 0.65, Math.PI * 1.35);
+                ctx.stroke();
+                ctx.strokeStyle = bodyColor;
+                ctx.lineWidth = 3.5;
+            }
+
+            // --- Arms Animation ---
+            for (let arm = 0; arm < 2; arm++) {
+                const armPhase = phase + ((1 - arm) * Math.PI);
+                let handX, handY, elbowX, elbowY;
+
+                if (isVictory) {
+                    // Arms raised in celebration!
+                    elbowX = shoulderX + (arm === 0 ? -8 : 8);
+                    elbowY = shoulderY - 10;
+                    handX = shoulderX + (arm === 0 ? -12 : 12);
+                    handY = shoulderY - 22;
+                } else if (strat && strat.id === 'speedwalk') {
+                    // Tucked tight / holding stomach & elbows in
+                    elbowX = shoulderX - 4;
+                    elbowY = shoulderY + 11;
+                    handX = shoulderX + 7;
+                    handY = hipY - 3;
+                } else {
+                    const armSwing = Math.sin(armPhase) * (isRunning ? 0.7 : 0.15);
+                    elbowX = shoulderX + Math.sin(armSwing) * 11;
+                    elbowY = shoulderY + 11;
+                    handX = elbowX + Math.sin(armSwing + 0.5) * 10;
+                    handY = elbowY + 6;
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(shoulderX, shoulderY);
+                ctx.lineTo(elbowX, elbowY);
+                ctx.lineTo(handX, handY);
+                ctx.stroke();
+            }
+
+            // --- Head & Expressive Face ---
+            const headX = shoulderX + Math.sin(lean) * 9;
+            const headY = shoulderY - 11;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(headX, headY, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Facial Expression
+            ctx.fillStyle = bodyColor;
+            ctx.strokeStyle = bodyColor;
+            ctx.lineWidth = 1.5;
+
+            if (isVictory) {
+                // Happy relieved eyes & big grin
+                ctx.beginPath();
+                ctx.arc(headX + 3, headY - 2, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(headX + 2, headY + 2, 4, 0.1, Math.PI * 0.85);
+                ctx.stroke();
+            } else if (isLeak || isTrip) {
+                // X-eyes & horrified mouth
+                ctx.beginPath();
+                ctx.moveTo(headX + 1, headY - 4);
+                ctx.lineTo(headX + 5, headY);
+                ctx.moveTo(headX + 5, headY - 4);
+                ctx.lineTo(headX + 1, headY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(headX + 3, headY + 4, 2.5, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                // Wide panicked eye + gritted teeth / wavy mouth
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(headX + 3.5, headY - 2, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(headX + 4.2, headY - 2, 1.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Clenched wavy mouth
+                ctx.beginPath();
+                ctx.moveTo(headX + 1, headY + 3.5);
+                ctx.lineTo(headX + 3, headY + 2.5);
+                ctx.lineTo(headX + 5, headY + 4);
+                ctx.lineTo(headX + 7, headY + 2.5);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            // Sweat drops
+            ctx.fillStyle = '#38bdf8';
+            state.sweatDrops.forEach(s => {
+                ctx.globalAlpha = Math.max(0, s.life);
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Outcome particles
+            state.particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1.0;
+        }
+
+        function drawOscilloscope() {
+            const rect = oscCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            oscCtx.clearRect(0, 0, w, h);
+
+            // Baseline 1.0 G line
+            const baseY = h - 8;
+            oscCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            oscCtx.lineWidth = 1;
+            oscCtx.beginPath();
+            oscCtx.moveTo(0, baseY);
+            oscCtx.lineTo(w, baseY);
+            oscCtx.stroke();
+
+            // Danger threshold line (1.8 G)
+            const dangerY = h - (0.8 / 2.2) * (h - 12) - 8;
+            oscCtx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+            oscCtx.setLineDash([4, 4]);
+            oscCtx.beginPath();
+            oscCtx.moveTo(0, dangerY);
+            oscCtx.lineTo(w, dangerY);
+            oscCtx.stroke();
+            oscCtx.setLineDash([]);
+
+            // Waveform trace
+            oscCtx.lineWidth = 2;
+            oscCtx.beginPath();
+            const stepX = w / (state.gHistory.length - 1);
+
+            for (let i = 0; i < state.gHistory.length; i++) {
+                const g = state.gHistory[i];
+                const norm = Math.min(1, Math.max(0, (g - 1.0) / 2.0));
+                const py = baseY - norm * (h - 14);
+                const px = i * stepX;
+
+                if (i === 0) oscCtx.moveTo(px, py);
+                else oscCtx.lineTo(px, py);
+            }
+
+            oscCtx.strokeStyle = state.currentG > 1.7 ? '#f43f5e' : (state.currentG > 1.25 ? '#fbbf24' : '#34d399');
+            oscCtx.stroke();
+        }
+
+        // --- Main Animation Loop ---
+        function animate(timestamp) {
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+            state.lastTimestamp = timestamp;
+
+            updatePhysics(dt);
+
+            const m = getLayoutMetrics();
+            ctx.clearRect(0, 0, m.w, m.h);
+
+            drawEnvironment(m);
+            const stickPos = getStickmanScreenCoords();
+            drawStickman(stickPos);
+            drawParticles();
+            drawOscilloscope();
+
+            requestAnimationFrame(animate);
+        }
+
+        // Start simulation loop on load
+        window.onload = function() {
+            resizeCanvases();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
