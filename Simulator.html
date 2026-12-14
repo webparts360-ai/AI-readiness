@@ -33,7 +33,7 @@ button{cursor:pointer}button:hover{background:#244068}button.pri,#start{backgrou
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.note{font-size:12px;color:#8fa3bf}
 .rep table{border-collapse:collapse;width:100%}.rep td,.rep th{border:1px solid #2b4469;padding:4px 8px;font-size:12px;text-align:left}.rep h1{font-size:20px}.rep h2{font-size:15px;color:#7fd6ff;margin-top:16px}
 .rep .big{display:flex;gap:10px;flex-wrap:wrap}.rep .big div{flex:1;min-width:170px;background:#0f1c30;border:1px solid #2b4469;border-radius:8px;padding:10px}.rep .big span{display:block;font-size:11px;color:#8fa3bf}.rep .big b{font-size:22px}.rep .g b{color:#2ecc71}.rep .a b{color:#f5a623}.rep .r b{color:#ff6b5b}.fail{color:#ff6b5b;font-weight:700}
-footer{padding:6px 12px 12px;font-size:11px;color:#6f86a8}
+#hint{margin:8px 10px 0;padding:8px 12px;background:#16365c;border:1px solid #3fa9f5;border-radius:8px;font-size:13px}#hint b{color:#3fa9f5;margin-right:6px}.steps li{margin:4px 0}footer{padding:6px 12px 12px;font-size:11px;color:#6f86a8}
 @media(max-width:900px){.main,.bottom{grid-template-columns:1fr}.cols{grid-template-columns:1fr}#toasts{max-width:80%}}
 </style></head><body>
 <header><h1>Bottling Line Management Simulator<small>Manufacturing operations training | inspired by Barkath Co-Ro (Sunquick)</small></h1>
@@ -41,8 +41,8 @@ footer{padding:6px 12px 12px;font-size:11px;color:#6f86a8}
 <div class="grp"><button class="spd on" data-m="1">1x</button><button class="spd" data-m="5">5x</button><button class="spd" data-m="10">10x</button></div>
 <div class="grp"><select id="mode"><option value="ALL">Full shift: all 5 scenarios</option><option value="S1">S1 Production performance drops</option><option value="S2">S2 Rising rejection rate</option><option value="S3">S3 Packaging material shortage</option><option value="S4">S4 Priority customer order</option><option value="S5">S5 Accumulating minor faults</option></select></div>
 <div class="grp">Seed <input id="seed" inputmode="numeric"><button id="newseed">New seed</button></div>
-<div class="grp"><button id="settings">Settings</button><button id="report">Report</button><button id="guide">Help</button></div><span id="clock"></span></header>
-<div class="main"><div class="stage"><canvas id="cv"></canvas><div id="toasts"></div></div>
+<div class="grp"><button id="settings">Settings</button><button id="report">Report</button><button id="guide">How to play</button></div><span id="clock"></span></header>
+<div id="hint"></div><div class="main"><div class="stage"><canvas id="cv"></canvas><div id="toasts"></div></div>
 <div class="side"><div id="kpis"></div><div class="panel ctrl"><h3>Supervisor control</h3><label>Line set point: <b id="spv"></b> bpm</label><input type="range" id="sp" min="40" max="120" step="5"><div class="note">1x: one simulated minute per second. Decisions pause the line.</div></div></div></div>
 <div class="bottom"><div id="ops"></div><div class="panel"><h3>Event and decision log</h3><div id="log"></div></div></div>
 <footer>All scenarios, operating figures, equipment behaviour, probabilities and costs are illustrative training assumptions and are not actual Barkath Co-Ro operational data. Runs offline; no external libraries.</footer>
@@ -512,13 +512,13 @@ function bind() {
   $('pause').onclick = function () { if (!started || S.done) return; running = !running; this.textContent = running ? 'Pause' : 'Resume'; };
   $('reset').onclick = function () { reset(false); };
   $('replay').onclick = function () { reset(true); start(); };
-  $('newseed').onclick = function () { $('seed').value = Math.floor(Math.random() * 1e6); reset(false); };
-  $('mode').onchange = function () { reset(false); };
+  $('newseed').onclick = function () { $('seed').value = Math.floor(Math.random() * 1e6); reset(false); showBriefing(); };
+  $('mode').onchange = function () { reset(false); showBriefing(); };
   document.querySelectorAll('.spd').forEach(function (b) { b.onclick = function () { mult = +b.dataset.m; document.querySelectorAll('.spd').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   $('sp').oninput = function () { $('spv').textContent = this.value; };
   $('sp').onchange = function () { if (S.done) return; var v = +this.value; if (v !== S.setpoint) { S.setpoint = v; log('Supervisor changed line set point to ' + v + ' bpm.', 'info'); S.decisions.push({ t: S.t, sid: 'MAN', title: 'Manual set point change', key: '-', label: 'Set point ' + v + ' bpm', score: v > 115 && (S.wear > 0.5 || S.misalign > 0.3 || rejectRate() > 1.5) ? 35 : 65, note: v > 115 ? 'Higher speed increases wear and stoppage risk.' : 'Speed adjustment.', k: 'throughput', manual: true }); } };
   $('settings').onclick = openSettings; $('report').onclick = function () { if (S.t > 0) showReport(); };
-  $('guide').onclick = function () { showModal($('guideTpl').innerHTML, false); };
+  $('guide').onclick = function () { showBriefing(); };
   $('mclose').onclick = function () { if (!curDecision) hideModal(); };
 }
 
@@ -560,7 +560,7 @@ function updateDash(final) {
   $('kpis').innerHTML = cards.map(function (c) { return '<div class="kpi ' + c[2] + '"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>'; }).join('');
   var rr = rejectRate(), capT = PRODUCTS[S.changeoverLeft ? S.nextProduct : S.product].cap;
   var ops = [
-    ['Line status', S.status + (S.stopReason && S.status === 'Stopped' ? ': ' + S.stopReason : '') + (S.status === 'Changeover' ? ' (' + S.changeoverLeft + ' min left)' : ''), S.status === 'Running' ? 'g' : S.status === 'Changeover' ? 'a' : 'r'],
+    ['Line status', (started || S.done ? S.status : 'Ready to start') + (S.stopReason && S.status === 'Stopped' ? ': ' + S.stopReason : '') + (S.status === 'Changeover' ? ' (' + S.changeoverLeft + ' min left)' : ''), S.status === 'Running' ? 'g' : S.status === 'Changeover' ? 'a' : 'r'],
     ['Product', PRODUCTS[S.product].name, 'n'],
     ['Current speed', fmt(S.actual) + ' bpm (set ' + S.setpoint + ')', col(S.actual, th.speed)],
     ['Good bottles', fmt(S.good) + ' / ' + fmt(S.target), 'n'],
@@ -574,6 +574,7 @@ function updateDash(final) {
   $('ops').innerHTML = ops.map(function (o) { return '<div class="op ' + o[2] + '"><span>' + o[0] + '</span><b>' + esc(o[1]) + '</b></div>'; }).join('') +
     '<div class="orders"><span>Outstanding customer orders</span>' + S.orders.map(function (o) { var f = fulfilled(o), pct = Math.min(100, f / o.qty * 100); return '<div class="ord"><div>' + esc(o.name) + (o.revised ? ' (revised)' : '') + ': ' + fmt(Math.min(f, o.qty)) + ' / ' + fmt(o.qty) + '</div><i><em style="width:' + pct + '%"></em></i></div>'; }).join('') + '</div>';
   var lg = $('log'); if (lg.childElementCount !== S.log.length) { lg.innerHTML = S.log.slice(-60).reverse().map(function (e) { return '<div class="le ' + e.type + '"><b>T+' + e.t + '</b> ' + esc(e.msg) + '</div>'; }).join(''); }
+  var hn = hintText(); $('hint').innerHTML = (hn[0] ? '<b>Step ' + hn[0] + ' of 5</b> ' : '') + esc(hn[1]);
   $('clock').textContent = 'T+' + S.t + ' / ' + CFG.shift + ' min';
 }
 
@@ -745,6 +746,40 @@ function showReport() {
   $('cl').onclick = hideModal;
 }
 function fit() { var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.width * H / W * dpr; cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); }
-window.addEventListener('load', function () { cv = $('cv'); cx = cv.getContext('2d'); initPeople(); bind(); reset(false); fit(); window.addEventListener('resize', fit); requestAnimationFrame(loop); });
+window.addEventListener('load', function () { cv = $('cv'); cx = cv.getContext('2d'); initPeople(); bind(); reset(false); fit(); window.addEventListener('resize', fit); requestAnimationFrame(loop); showBriefing(); });
+/* ---------- briefing and step guidance ---------- */
+var BRIEF = {
+  ALL: { t: 'Full shift: all five scenarios', face: 'Five problems will arrive one after another during a single 240-minute shift: minor equipment faults (around T+25), a speed drop (around T+55), an urgent customer order (around T+85), a rising rejection rate (around T+130) and a cap shortage (around T+160). Earlier decisions affect later ones.', tip: 'Recommended after you have tried at least one single scenario.' },
+  S1: { t: 'Scenario 1: Production Performance Drops', face: 'After about 30 minutes of normal running, line speed will drop from 115 to about 85 bpm for an unknown reason.', tip: 'Think about whether to act, investigate or wait. The cause is hidden.' },
+  S2: { t: 'Scenario 2: Rising Bottle Rejection Rate', face: 'After about 30 minutes, the inspection system will start rejecting more underfilled bottles (0.5% rising to 2.5%).', tip: 'Is the filler at fault, or the inspection sensor? Your choice affects waste and output.' },
+  S3: { t: 'Scenario 3: Packaging Material Shortage', face: 'After about 30 minutes, a stock count will show only 6,000 caps left, with the next delivery 90 minutes away.', tip: 'Work out how long the caps will last at the current speed before choosing.' },
+  S4: { t: 'Scenario 4: Unexpected Priority Customer Order', face: 'After about 30 minutes, a customer will request 6,000 urgent Mango bottles while you still have 8,000 Orange to make. Changeover takes about 45 minutes.', tip: 'Watch the order progress bars in the dispatch area and the On-Time Delivery KPI.' },
+  S5: { t: 'Scenario 5: Accumulating Minor Equipment Faults', face: 'From the start, the capper has a hidden wear problem causing frequent small stoppages. After about 30 minutes you will be asked how to respond.', tip: 'If faults pile up, a protective shutdown will ask you how to restart. Skipping safety checks fails the shift.' }
+};
+function showBriefing() {
+  var b = BRIEF[mode];
+  var h = '<div class="tag">SHIFT BRIEFING  |  Seed ' + seed + '</div><h2>' + b.t + '</h2>' +
+    '<h3>Your role</h3><p>You are the production supervisor of a Sunquick bottling line for one ' + CFG.shift + '-minute shift. Target: ' + fmt(CFG.target) + ' good bottles, with no safety or food safety breaches.</p>' +
+    '<h3>What you will face</h3><p>' + b.face + '</p>' +
+    '<h3>How it works</h3><ol class="steps"><li><b>Press Start.</b> The line runs normally first. You do not choose anything yet.</li>' +
+    '<li><b>Watch.</b> Bottles move, KPIs update. At 1x, one simulated minute takes one second (use 5x or 10x to move faster).</li>' +
+    '<li><b>Decide.</b> When a problem occurs the line pauses automatically and a decision card appears. Read it and choose A to E.</li>' +
+    '<li><b>Observe.</b> The line resumes. Some effects appear at once, others 10 to 60 minutes later. Follow-up decisions may appear. You can also change the line speed at any time with the slider.</li>' +
+    '<li><b>Review.</b> At the end of the shift the report opens. Press Replay to try different decisions with exactly the same conditions.</li></ol>' +
+    '<p class="note">' + b.tip + ' There is no single correct answer; you are scored on results and, separately, on the quality of your decisions.</p>' +
+    '<div class="row"><button class="pri" id="bStart">Start shift</button><button id="bLater">Close briefing</button></div>';
+  showModal(h, false);
+  $('bStart').onclick = function () { hideModal(); start(); };
+  $('bLater').onclick = hideModal;
+}
+function hintText() {
+  if (S.done) return ['5', 'Shift complete. Review the report, then press Replay to try different decisions under the same conditions, or New seed for a fresh shift.'];
+  if (modalOpen && curDecision) return ['3', 'Decision required. The line is paused. Read the situation and choose one option.'];
+  if (!started) return ['1', 'Choose a scenario at the top, read the briefing, then press Start. You will not make a choice until a problem occurs.'];
+  if (!running) return ['', 'Paused. Press Resume to continue.'];
+  var next = S.eventPlan.filter(function (e) { return !e.fired; }).length, made = S.decisions.filter(function (d) { return !d.manual; }).length;
+  if (made === 0) return ['2', 'Line running normally. Watch the factory and KPIs; a problem will occur shortly and the line will pause for your decision. Try 5x to move faster.'];
+  return ['4', 'Consequences unfolding: watch the event log and KPIs. ' + (next ? next + ' more scenario event(s) still to come this shift.' : 'No further scheduled scenarios; follow-ups may still appear.') + ' You can adjust line speed with the slider.'];
+}
 
 </script></body></html>
