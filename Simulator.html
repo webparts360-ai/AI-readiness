@@ -1,0 +1,750 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottling Line Management Simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1526;color:#dbe6f5;font:14px "Segoe UI",Roboto,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#101e34;border-bottom:1px solid #22385a}
+header h1{font-size:16px;margin:0 12px 0 0;color:#fff}header h1 small{display:block;font-weight:400;font-size:11px;color:#8fa3bf}
+button,select,input{font:inherit;color:#dbe6f5;background:#1a2d4a;border:1px solid #2f4b75;border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover{background:#244068}button.pri,#start{background:#1f6fb5;border-color:#3fa9f5}.spd.on{background:#3fa9f5;color:#0b1526}
+.grp{display:flex;gap:4px;align-items:center}#seed{width:90px}#clock{margin-left:auto;font-weight:600;color:#3fa9f5}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;padding:10px}
+.stage{background:#0f1c30;border:1px solid #22385a;border-radius:10px;overflow:hidden;position:relative}
+#cv{width:100%;aspect-ratio:1280/560;display:block}
+.side{display:flex;flex-direction:column;gap:8px}
+#kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi{background:#13223a;border-radius:8px;padding:8px;border-left:5px solid #555}.kpi span{display:block;font-size:11px;color:#8fa3bf}.kpi b{font-size:18px}
+.g{border-color:#2ecc71!important}.a{border-color:#f5a623!important}.r{border-color:#e74c3c!important}.n{border-color:#2f4b75!important}
+.kpi.g b{color:#2ecc71}.kpi.a b{color:#f5a623}.kpi.r b{color:#ff6b5b}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;padding:0 10px 10px}
+#ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.op{background:#13223a;border-radius:6px;padding:6px 8px;border-left:4px solid}.op span{display:block;font-size:11px;color:#8fa3bf}.op b{font-size:13px}
+.orders{grid-column:1/-1;background:#13223a;border-radius:6px;padding:6px 8px}.orders>span{font-size:11px;color:#8fa3bf}.ord{font-size:12px;margin-top:4px}.ord i{display:block;height:6px;background:#0b1526;border-radius:3px}.ord em{display:block;height:6px;background:#3fa9f5;border-radius:3px}
+.panel{background:#13223a;border:1px solid #22385a;border-radius:8px;padding:8px}.panel h3{margin:0 0 6px;font-size:13px;color:#8fa3bf}
+#log{max-height:230px;overflow:auto;font-size:12px}.le{padding:3px 0;border-bottom:1px solid #1d3150}.le.random{color:#f5c66b}.le.discovery{color:#7fd6ff}.le.alert{color:#ff8f80}
+.ctrl label{font-size:12px;color:#8fa3bf;display:block}#sp{width:100%}
+#toasts{position:absolute;right:10px;top:48px;display:flex;flex-direction:column;gap:6px;max-width:46%}
+.toast{background:rgba(19,34,58,.95);border-left:4px solid #3fa9f5;padding:6px 10px;border-radius:6px;font-size:12px}.toast.random{border-color:#f5a623}.toast.alert{border-color:#e74c3c}
+.modal{position:fixed;inset:0;background:rgba(3,8,16,.72);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}.modal.on{display:flex}
+.card{background:#12213a;border:1px solid #2f4b75;border-radius:12px;max-width:1050px;width:100%;max-height:92vh;overflow:auto;padding:18px 22px;position:relative}
+#mclose{position:absolute;right:12px;top:10px}.card h2{margin:4px 0 10px;color:#fff}.card h3{font-size:13px;color:#7fd6ff;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.tag{font-size:11px;color:#f5a623;letter-spacing:.08em}.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}.ct td{padding:3px 8px;border-bottom:1px solid #22385a;font-size:13px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.choice{text-align:left;padding:12px;min-height:84px;background:#1a3050}.choice b{display:block;margin-bottom:4px;color:#fff}.choice span{font-size:12px;color:#a9bdd8}.choice:hover{border-color:#3fa9f5;background:#21416b}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.sgrid label{font-size:12px;color:#a9bdd8;display:flex;flex-direction:column;gap:2px}.sgroup{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.sgroup h3{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.note{font-size:12px;color:#8fa3bf}
+.rep table{border-collapse:collapse;width:100%}.rep td,.rep th{border:1px solid #2b4469;padding:4px 8px;font-size:12px;text-align:left}.rep h1{font-size:20px}.rep h2{font-size:15px;color:#7fd6ff;margin-top:16px}
+.rep .big{display:flex;gap:10px;flex-wrap:wrap}.rep .big div{flex:1;min-width:170px;background:#0f1c30;border:1px solid #2b4469;border-radius:8px;padding:10px}.rep .big span{display:block;font-size:11px;color:#8fa3bf}.rep .big b{font-size:22px}.rep .g b{color:#2ecc71}.rep .a b{color:#f5a623}.rep .r b{color:#ff6b5b}.fail{color:#ff6b5b;font-weight:700}
+footer{padding:6px 12px 12px;font-size:11px;color:#6f86a8}
+@media(max-width:900px){.main,.bottom{grid-template-columns:1fr}.cols{grid-template-columns:1fr}#toasts{max-width:80%}}
+</style></head><body>
+<header><h1>Bottling Line Management Simulator<small>Manufacturing operations training | inspired by Barkath Co-Ro (Sunquick)</small></h1>
+<div class="grp"><button id="start">Start</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="replay">Replay</button></div>
+<div class="grp"><button class="spd on" data-m="1">1x</button><button class="spd" data-m="5">5x</button><button class="spd" data-m="10">10x</button></div>
+<div class="grp"><select id="mode"><option value="ALL">Full shift: all 5 scenarios</option><option value="S1">S1 Production performance drops</option><option value="S2">S2 Rising rejection rate</option><option value="S3">S3 Packaging material shortage</option><option value="S4">S4 Priority customer order</option><option value="S5">S5 Accumulating minor faults</option></select></div>
+<div class="grp">Seed <input id="seed" inputmode="numeric"><button id="newseed">New seed</button></div>
+<div class="grp"><button id="settings">Settings</button><button id="report">Report</button><button id="guide">Help</button></div><span id="clock"></span></header>
+<div class="main"><div class="stage"><canvas id="cv"></canvas><div id="toasts"></div></div>
+<div class="side"><div id="kpis"></div><div class="panel ctrl"><h3>Supervisor control</h3><label>Line set point: <b id="spv"></b> bpm</label><input type="range" id="sp" min="40" max="120" step="5"><div class="note">1x: one simulated minute per second. Decisions pause the line.</div></div></div></div>
+<div class="bottom"><div id="ops"></div><div class="panel"><h3>Event and decision log</h3><div id="log"></div></div></div>
+<footer>All scenarios, operating figures, equipment behaviour, probabilities and costs are illustrative training assumptions and are not actual Barkath Co-Ro operational data. Runs offline; no external libraries.</footer>
+<div class="modal" id="modal"><div class="card"><button id="mclose">Close</button><div id="mbody"></div></div></div>
+<template id="guideTpl"><h2>How to play</h2><ul>
+<li>Choose a mode and seed, then press <b>Start</b>. The line runs for a 240-minute shift (4 minutes real time at 1x).</li>
+<li>When an operational event occurs the line pauses. Read what happened, the conditions and the available information, then choose a response. Root causes are hidden until investigated.</li>
+<li>Consequences unfold immediately and 10 to 60 simulated minutes later. Watch the factory, KPI tiles and event log.</li>
+<li>You can adjust the line set point at any time. Higher speed raises output but also wear, stoppages and rejections.</li>
+<li>Safety and compliance is mandatory: a FAIL cannot be offset by production results.</li>
+<li><b>Replay</b> restarts with the same seed so you can compare a different decision under identical conditions. <b>New seed</b> creates a new shift.</li>
+<li>Colours: green within target, amber emerging risk, red critical. Station lights: blue flashing = maintenance, amber = symptom, red = stopped.</li></ul>
+<h3>KPI formulas</h3><ul><li>Production Achievement = good bottles / target x 100</li><li>Quality Yield = good / total filled x 100</li><li>Equipment Availability = operating time / planned production time x 100</li><li>Operating Cost = total attributable cost / good bottles</li><li>OTIF = orders on time and in full / orders due x 100 (projected during the shift)</li></ul></template>
+<script>
+/* ===== Bottling Line Simulator: simulation engine (illustrative training assumptions only) ===== */
+var DEFAULT_CFG = {
+  shift: 240, target: 25000, rated: 120, initSpeed: 115, initReject: 0.5, initEquip: 90,
+  capsInit: 40000, capsBInit: 9000, crew: 6,
+  labourPerOpMin: 0.45, overtimeMult: 1.5, materialPerBottle: 0.52, wasteDisposal: 0.05,
+  giveawayPerBottle: 0.02, maintCallout: 150, maintPerMin: 8, expediteCost: 1200,
+  changeoverCost: 350, qcSamplingPerMin: 1.5, otherPerMin: 2.0,
+  stopBase: 0.012, stopDuration: 2, shutdownStops: 4, shutdownWindow: 45,
+  changeover: 45, deliveryLead: 90, deliveryQty: 20000,
+  prob: { speedUpGood: 60, speedUpStops: 30, speedUpMaint: 10, adjustSuccessMech: 70, adjustSuccessFeed: 30,
+    investigateFind: 85, qcFind: 80, nozzleFixMaint: 90, expediteSuccess: 70, deliveryEarly: 20, deliveryLate: 30,
+    materialFail: 10, extraStock: 15, changeoverLong: 25, partialAccept: 60, fgRelease: 85, techDelay: 35,
+    preventiveSuccess: 85, slowStabilise: 65 },
+  targets: { pa: [100, 60], qy: [99.5, 95], av: [90, 50], cost: [0.62, 0.85], otif: [100, 0] },
+  weights: { pa: 25, qy: 20, av: 20, cost: 15, otif: 20 },
+  thr: { pa: [95, 85], qy: [99, 97.5], av: [85, 75], cost: [0.64, 0.72], otif: [100, 50], equip: [70, 50], caps: [8000, 3000], reject: [1, 2.5], speed: [110, 95] }
+};
+var CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
+var PRODUCTS = { ORANGE: { name: 'Sunquick Orange', cap: 'A', col: '#f39c12' }, MANGO: { name: 'Sunquick Mango', cap: 'A', col: '#f1c40f' }, LEMON: { name: 'Sunquick Lemon', cap: 'B', col: '#d4e157' } };
+var UI = { openDecision: function () {}, toast: function () {}, finished: function () {} };
+var S = null;
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashSeed(s, k) { var h = 2166136261 ^ (s >>> 0); k = String(k); for (var i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); return h >>> 0; }
+function fmt(n) { return Math.round(n).toLocaleString('en-GB'); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function sum(o) { var s = 0; for (var k in o) s += o[k]; return s; }
+
+function newState(seed, mode) {
+  var c = CFG;
+  S = {
+    seed: seed >>> 0, mode: mode, target: c.target, t: 0, done: false, setpoint: c.initSpeed, actual: c.initSpeed,
+    rejAdd: {}, pen: {}, equip: c.initEquip, caps: { A: c.capsInit, B: c.capsBInit },
+    good: 0, rej: 0, filled: 0, fillF: 0, rejF: 0, goodBy: { ORANGE: 0, MANGO: 0, LEMON: 0 }, mangoFilled: 0, mangoLimit: Infinity,
+    opTime: 0, downtime: 0, downBy: {}, stopLeft: 0, stopReason: '', stopKind: '', changeoverLeft: 0, nextProduct: null,
+    product: 'ORANGE', plan: [], costs: { labour: 0, materials: 0, maintenance: 0, waste: 0, overtime: 0, logistics: 0, quality: 0, other: 0 },
+    extraOps: 0, qcUntil: -1, giveaway: false, stopMult: 1, wear: 0, misalign: 0, stopDur: c.stopDuration, stopTimes: [], stopCount: 0,
+    hidden: {}, known: {}, sched: [], log: [], decisions: [], events: [],
+    orders: [{ id: 'A', name: 'Sunquick Orange (main order)', prod: 'ORANGE', qty: c.target, due: c.shift, fg: 0, revised: false }],
+    compliance: { status: 'PASS', issues: [] }, pending: [], maint: null, starveMaint: false, deliveries: [],
+    status: 'Running', lastFilled: 0, lastRej: 0, visRejQ: 0, warnedLowEquip: false, shutdowns: 0
+  };
+  S.rng = {}; ['T', 'S1', 'S2', 'S3', 'S4', 'S5', 'SD', 'CO', 'EV'].forEach(function (k) { S.rng[k] = mulberry32(hashSeed(S.seed, k)); });
+  var er = S.rng.EV, f = c.shift / 240, list;
+  if (mode === 'ALL') list = [['S5', 25], ['S1', 55], ['S4', 85], ['S2', 130], ['S3', 160]];
+  else list = [[mode, 30]];
+  S.eventPlan = list.map(function (p) { return { sid: p[0], at: Math.round((p[1] + er() * 10) * f), fired: false }; });
+  if (mode === 'ALL' || mode === 'S5') SCN.S5.preset();
+  log('Shift started: ' + PRODUCTS.ORANGE.name + ' at ' + S.setpoint + ' bpm. Seed ' + S.seed + '.', 'info');
+  return S;
+}
+
+function log(msg, type) { type = type || 'info'; var e = { t: S.t, msg: msg, type: type }; S.log.push(e); if (type === 'random' || type === 'discovery' || type === 'alert') S.events.push(e); if (UI.toast && type !== 'info') UI.toast(msg, type); }
+function at(delay, fn) { S.sched.push({ at: S.t + Math.max(1, Math.round(delay)), fn: fn }); }
+function wp(r, items) { var tot = 0, i; for (i = 0; i < items.length; i++) tot += Math.max(0, items[i][0]); var x = r() * tot; for (i = 0; i < items.length; i++) { x -= Math.max(0, items[i][0]); if (x < 0) return items[i][1](); } return items[items.length - 1][1](); }
+function chance(r, pct) { return r() * 100 < pct; }
+function setComp(level, msg) { var rank = { PASS: 0, WARNING: 1, FAIL: 2 }; S.compliance.issues.push({ t: S.t, level: level, msg: msg }); if (rank[level] > rank[S.compliance.status]) S.compliance.status = level; log((level === 'FAIL' ? 'CRITICAL COMPLIANCE FAILURE: ' : 'Compliance warning: ') + msg, 'alert'); }
+function reveal(key, val, msg) { S.known[key] = val; log(msg, 'discovery'); }
+
+function actualSpeed() { var sp = Math.min(CFG.rated, S.setpoint); var p = sum(S.pen); if (S.equip < 60) p += (60 - S.equip) * 0.6; return Math.max(0, sp - p); }
+function rejectRate() { var r = CFG.initReject + sum(S.rejAdd); if (S.setpoint > 110) r += (S.setpoint - 110) * 0.03; if (S.equip < 60) r += (60 - S.equip) * 0.03; return clamp(r, 0, 30); }
+function stopProb() { return CFG.stopBase * S.stopMult * (1 + S.wear + S.misalign) * (1 + Math.max(0, S.setpoint - 110) / 10) * (1 + Math.max(0, 85 - S.equip) / 30); }
+function lineRunning() { return !S.done && S.status === 'Running'; }
+
+function doStop(min, reason, kind, station) {
+  S.stopLeft += min; S.stopReason = reason; S.stopKind = kind;
+  if (kind === 'maint') { S.maint = { station: station || 'filler' }; S.costs.maintenance += CFG.maintCallout; }
+}
+function startChangeover(prod, dur) {
+  if (dur == null) { var r = S.rng.CO; dur = CFG.changeover + (chance(r, CFG.prob.changeoverLong) ? 10 + Math.round(r() * 10) : 0) + (S.equip < 65 ? 5 : 0); if (dur > CFG.changeover) log('Changeover to ' + PRODUCTS[prod].name + ' is taking longer than planned (' + dur + ' min).', 'random'); }
+  S.changeoverLeft = dur; S.nextProduct = prod; S.costs.other += CFG.changeoverCost;
+  log('Changeover started: ' + PRODUCTS[S.product].name + ' to ' + PRODUCTS[prod].name + ' (' + dur + ' min, validated line clearance and CIP).', 'info');
+}
+function ord(id) { for (var i = 0; i < S.orders.length; i++) if (S.orders[i].id === id) return S.orders[i]; return null; }
+function fulfilled(o) { return S.goodBy[o.prod] + o.fg; }
+function checkPlan() {
+  while (S.plan.length) {
+    var h = S.plan[0];
+    if (h.prod !== S.product) { if (S.changeoverLeft === 0) startChangeover(h.prod, h.co); return; }
+    if (h.start === undefined) h.start = S.goodBy[h.prod];
+    var done = false;
+    if (h.until) { var o = ord(h.until); done = !o || fulfilled(o) >= o.qty; }
+    else if (h.n !== Infinity) done = (S.goodBy[h.prod] - h.start) >= h.n;
+    if (h.prod === 'MANGO' && S.mangoFilled >= S.mangoLimit) { if (!h.noted) { h.noted = true; log('Mango concentrate exhausted: Mango run ended early.', 'random'); } done = true; }
+    if (done) { S.plan.shift(); continue; }
+    return;
+  }
+}
+
+function step() {
+  var c = CFG, i;
+  if (S.done) return;
+  // 1. delayed consequences
+  var due = S.sched.filter(function (x) { return x.at <= S.t; }); S.sched = S.sched.filter(function (x) { return x.at > S.t; });
+  due.forEach(function (x) { x.fn(); });
+  // 2. deliveries
+  S.deliveries.forEach(function (d) { if (!d.done && S.t >= d.at) { d.done = true; S.caps[d.type] += d.qty; log('Cap delivery received: ' + fmt(d.qty) + ' caps' + (d.note || '') + '.', d.qty ? 'random' : 'info'); } });
+  // 3. pending follow-up decisions
+  if (S.pending.length) { UI.openDecision(S.pending.shift()); return 'decision'; }
+  // 4. scheduled scenario events (only arise while the line is running normally)
+  if (S.stopLeft === 0 && S.changeoverLeft === 0) {
+    for (i = 0; i < S.eventPlan.length; i++) {
+      var ep = S.eventPlan[i];
+      if (!ep.fired && S.t >= ep.at) { ep.fired = true; SCN[ep.sid].setup(); S.actual = actualSpeed(); UI.openDecision(SCN[ep.sid].build()); return 'decision'; }
+    }
+  }
+  // 5. operate one minute (fixed random draws per minute keep runs comparable)
+  var r1 = S.rng.T(), r2 = S.rng.T();
+  S.costs.labour += c.crew * c.labourPerOpMin;
+  S.costs.overtime += S.extraOps * c.labourPerOpMin * c.overtimeMult;
+  S.costs.other += c.otherPerMin;
+  if (S.t < S.qcUntil) S.costs.quality += c.qcSamplingPerMin;
+  if (S.changeoverLeft === 0 && S.stopLeft === 0) checkPlan();
+  var down = null;
+  if (S.changeoverLeft > 0) {
+    down = 'Changeover'; S.status = 'Changeover'; S.changeoverLeft--;
+    if (S.changeoverLeft === 0) { S.product = S.nextProduct; S.nextProduct = null; log('Changeover complete. Restart checks passed. Now running ' + PRODUCTS[S.product].name + '.', 'info'); }
+  } else if (S.stopLeft > 0) {
+    down = S.stopKind === 'maint' ? 'Maintenance' : (S.stopKind === 'safety' ? 'Protective shutdown' : 'Minor stoppages');
+    S.status = 'Stopped'; S.stopLeft--;
+    if (S.stopKind === 'maint') S.costs.maintenance += c.maintPerMin;
+    if (S.stopLeft === 0) { S.maint = null; S.stopKind = ''; S.stopReason = ''; }
+  } else {
+    var capT = PRODUCTS[S.product].cap;
+    if (S.caps[capT] <= 0) {
+      if (S.starveMaint) { S.starveMaint = false; doStop(30, 'Brought-forward maintenance and cleaning during cap shortage', 'maint', 'capper'); at(30, function () { S.equip = clamp(S.equip + 12, 0, 100); S.wear *= 0.5; S.stopMult = Math.max(1, S.stopMult * 0.8); log('Brought-forward maintenance completed: equipment condition improved.', 'info'); }); down = 'Maintenance'; S.status = 'Stopped'; S.stopLeft--; }
+      else { down = 'Material shortage'; S.status = 'Starved'; }
+    } else if (r1 < stopProb()) {
+      S.stopCount++; S.stopTimes.push(S.t); S.equip = clamp(S.equip - 0.5, 0, 100);
+      doStop(S.stopDur, 'Minor stoppage (bottle jam / sensor trip)', 'minor'); S.stopLeft--; down = 'Minor stoppages'; S.status = 'Stopped';
+      if (S.stopLeft === 0) { S.stopKind = ''; }
+      var recent = S.stopTimes.filter(function (x) { return x > S.t - c.shutdownWindow; }).length;
+      if (recent >= c.shutdownStops || S.equip < 35) { S.stopTimes = []; S.pending.push(SCN.SD.build()); }
+    } else {
+      S.status = 'Running';
+      var sp = actualSpeed() * (0.98 + 0.04 * r2);
+      var n = Math.min(sp, S.caps[capT]);
+      if (S.product === 'MANGO') n = Math.min(n, Math.max(0, S.mangoLimit - S.mangoFilled));
+      var rr = rejectRate() / 100;
+      S.fillF += n; S.rejF += n * rr;
+      var nf = Math.min(Math.floor(S.fillF) - S.filled, S.caps[capT]);
+      var nr = Math.min(Math.floor(S.rejF) - S.rej, nf);
+      if (nr < 0) nr = 0;
+      S.filled += nf; S.rej += nr; S.caps[capT] -= nf;
+      var g = nf - nr; S.good += g; S.goodBy[S.product] += g;
+      if (S.product === 'MANGO') S.mangoFilled += nf;
+      S.costs.materials += nf * c.materialPerBottle; S.costs.waste += nr * c.wasteDisposal;
+      if (S.giveaway) S.costs.quality += nf * c.giveawayPerBottle;
+      S.visRejQ = nf > 0 ? nr / nf : 0;
+      S.opTime++;
+      S.equip = clamp(S.equip - 0.02 * Math.pow(S.setpoint / 115, 2) * (1 + S.wear * 0.5), 0, 100);
+      if (S.hidden.wearGrowing) S.wear += 0.012;
+      if (S.equip < 30 && !S.warnedLowEquip) { S.warnedLowEquip = true; setComp('WARNING', 'Line operated with equipment condition below 30/100 (maintenance standard breached).'); }
+    }
+  }
+  if (down) { S.downtime++; S.downBy[down] = (S.downBy[down] || 0) + 1; }
+  S.actual = (S.status === 'Running') ? actualSpeed() : 0;
+  S.t++;
+  if (S.t >= c.shift) finish();
+}
+
+/* ---------- KPIs ---------- */
+function projectOrders() {
+  var rem = CFG.shift - S.t - S.stopLeft - S.changeoverLeft;
+  var rate = Math.max(1, actualSpeed() * (1 - rejectRate() / 100));
+  var prod = S.changeoverLeft > 0 ? S.nextProduct : S.product;
+  var gb = { ORANGE: S.goodBy.ORANGE, MANGO: S.goodBy.MANGO, LEMON: S.goodBy.LEMON };
+  var steps = S.plan.length ? S.plan.slice() : [{ prod: prod, n: Infinity }];
+  if (steps[steps.length - 1].n !== Infinity && !steps[steps.length - 1].until) steps.push({ prod: steps[steps.length - 1].prod, n: Infinity });
+  for (var i = 0; i < steps.length && rem > 0; i++) {
+    var st = steps[i];
+    if (st.prod !== prod) { rem -= CFG.changeover; prod = st.prod; if (rem <= 0) break; }
+    var need = Infinity;
+    if (st.until) { var o = ord(st.until); need = o ? Math.max(0, o.qty - gb[o.prod] - o.fg) : 0; }
+    else if (st.n !== Infinity) need = Math.max(0, st.n - (st.start !== undefined ? S.goodBy[st.prod] - st.start : 0));
+    var mk = Math.min(need, rem * rate); gb[prod] += mk; rem -= mk / rate;
+  }
+  return S.orders.map(function (o) { return gb[o.prod] + o.fg >= o.qty; });
+}
+function kpis(final) {
+  var elapsed = Math.max(1, final ? CFG.shift : S.t), total = S.good + S.rej, cost = sum(S.costs);
+  var k = {
+    pa: S.good / S.target * 100, qy: total ? S.good / total * 100 : 100, av: S.opTime / elapsed * 100,
+    cost: S.good ? cost / S.good : 0, totalCost: cost, comp: S.compliance.status
+  };
+  if (final) { var met = S.orders.filter(function (o) { return fulfilled(o) >= o.qty; }).length; k.otif = S.orders.length ? met / S.orders.length * 100 : 100; }
+  else { var p = projectOrders(); k.otif = p.filter(Boolean).length / p.length * 100; k.otifProjected = true; }
+  return k;
+}
+function norm(v, full, zero) { if (full === zero) return v >= full ? 100 : 0; var s = (v - zero) / (full - zero) * 100; return clamp(s, 0, 100); }
+function scores(k) {
+  var t = CFG.targets, w = CFG.weights;
+  var n = { pa: norm(k.pa, t.pa[0], t.pa[1]), qy: norm(k.qy, t.qy[0], t.qy[1]), av: norm(k.av, t.av[0], t.av[1]), cost: k.cost > 0 ? norm(k.cost, t.cost[0], t.cost[1]) : 0, otif: norm(k.otif, t.otif[0], t.otif[1]) };
+  var tw = w.pa + w.qy + w.av + w.cost + w.otif;
+  var op = (n.pa * w.pa + n.qy * w.qy + n.av * w.av + n.cost * w.cost + n.otif * w.otif) / tw;
+  return { n: n, op: op };
+}
+function decisionScore() {
+  var d = S.decisions; if (!d.length) return { total: 0, dims: {} };
+  var avg = d.reduce(function (a, x) { return a + x.score; }, 0) / d.length;
+  function avgOf(f) { var xs = d.filter(f); return xs.length ? xs.reduce(function (a, x) { return a + x.score; }, 0) / xs.length : null; }
+  var dims = {
+    'Evidence-based decision-making': avgOf(function (x) { return x.k === 'investigate' || x.knownAtTime; }),
+    'Appropriate response to conditions': avg,
+    'Balancing competing priorities': avgOf(function (x) { return x.sid === 'S3' || x.sid === 'S4' || x.k === 'throughput' || x.k === 'continue'; }),
+    'Proactive risk management': avgOf(function (x) { return x.k === 'preventive' || x.k === 'investigate' || x.k === 'fix'; }),
+    'Adaptation to new information': avgOf(function (x) { return x.followup; }),
+    'Compliance with mandatory procedures': S.compliance.status === 'PASS' ? 100 : S.compliance.status === 'WARNING' ? 60 : 0
+  };
+  var total = avg;
+  if (S.compliance.status === 'WARNING') total -= 10;
+  if (S.compliance.status === 'FAIL') total = Math.min(total, 40);
+  return { total: clamp(total, 0, 100), dims: dims };
+}
+function finish() {
+  if (S.done) return; S.done = true; S.status = 'Shift ended';
+  log('Shift ended. Good bottles: ' + fmt(S.good) + '.', 'info');
+  UI.finished();
+}
+/* ===== Scenario definitions (illustrative training assumptions) ===== */
+function cond() {
+  return [['Line speed', fmt(actualSpeed()) + ' bpm (set point ' + S.setpoint + ')'], ['Rejection rate', rejectRate().toFixed(1) + '%'],
+    ['Equipment condition', Math.round(S.equip) + '/100'], ['Caps in stock (A / B)', fmt(S.caps.A) + ' / ' + fmt(S.caps.B)],
+    ['Good bottles', fmt(S.good) + ' of ' + fmt(S.target)], ['Downtime so far', S.downtime + ' min'], ['Shift time remaining', (CFG.shift - S.t) + ' min']];
+}
+function knownList() {
+  var k = [], K = S.known;
+  if (K.s1) k.push('Confirmed: ' + (K.s1 === 'misalign' ? 'conveyor guide misalignment' : 'inconsistent bottle feeding at the unscrambler'));
+  if (K.s1mech) k.push('Feeding checked and normal: speed loss appears mechanical');
+  if (K.s1notMech) k.push('Mechanical settings checked and within tolerance');
+  if (K.s2) k.push('Confirmed: ' + (K.s2 === 'nozzle' ? 'worn filling nozzle' : 'inspection sensor calibration drift'));
+  if (K.s2notSpeed) k.push('Rejections did not respond to lower speed');
+  if (K.s2notFiller) k.push('Filler checked: no mechanical fault found');
+  if (K.s5) k.push('Confirmed: worn capper star-wheel bearing');
+  return k;
+}
+function rateBy(table) { return function () { for (var i = 0; i < table.length; i++) if (table[i][0]()) return [table[i][1], table[i][2]]; return [50, '']; }; }
+function T() { return true; }
+function addOp(mins) { S.extraOps++; at(mins, function () { S.extraOps = Math.max(0, S.extraOps - 1); log('Additional operator released back to normal duties.', 'info'); }); }
+
+var SCN = {};
+/* ---------------- Scenario 1 ---------------- */
+SCN.S1 = {
+  name: 'Production Performance Drops',
+  setup: function () { var r = S.rng.S1; var cause = r() < 0.55 ? 'misalign' : 'feeding'; S.hidden.s1 = cause; if (S.setpoint < 115) S.setpoint = 115; S.pen.s1 = 30; if (cause === 'misalign') S.misalign += 0.6; log('Line speed has dropped to about 85 bpm. Cause unknown.', 'alert'); },
+  fix: function () { S.pen.s1 = 0; S.misalign = Math.max(0, S.misalign - 0.9); S.hidden.s1fixed = true; },
+  build: function () {
+    var r = S.rng.S1, cause = S.hidden.s1, me = this;
+    return { id: 'S1', title: 'Scenario 1: Production Performance Drops', what: 'Line speed has fallen from ' + S.setpoint + ' to about ' + fmt(actualSpeed()) + ' bottles/minute. Product quality remains within specification. No machine alarm is active.',
+      info: ['Filler and capper HMIs show no fault codes.', 'Operators report occasional gaps between bottles on the infeed conveyor.', 'Root cause has not yet been identified.'].concat(knownList()),
+      impl: ['At this rate the shift target is likely to be missed by several thousand bottles.', 'If the cause is mechanical, it may worsen and create stoppages.'],
+      choices: [
+        { key: 'A', label: 'Continue at reduced speed', desc: 'Keep the line running without intervention and observe.', k: 'continue',
+          rate: rateBy([[T, 45, 'Maintains continuity but accepts an unexplained 25% speed loss with no diagnosis.']]),
+          apply: function () { at(20, function () { wp(r, [[cause === 'feeding' ? 30 : 10, function () { S.pen.s1 = Math.max(0, S.pen.s1 - 20); log('Equipment stabilised without intervention: speed partly recovered.', 'random'); }], [cause === 'misalign' ? 45 : 25, function () { S.pen.s1 += 10; S.equip -= 4; log('Production speed dropped further.', 'random'); }], [40, function () { S.stopMult += 0.4; log('Bottle spacing became inconsistent: more micro-stops expected.', 'random'); }]]); }); } },
+        { key: 'B', label: 'Gradually increase speed', desc: 'Raise the set point step by step towards 120 bpm.', k: 'throughput',
+          rate: rateBy([[function () { return S.known.s1 === 'feeding'; }, 40, 'Speed increase does not address feeding delays.'], [T, 35, 'Raising speed before diagnosis risks amplifying an unknown mechanical fault.']]),
+          apply: function () { S.setpoint = Math.min(CFG.rated, 120); var P = CFG.prob; at(15, function () { wp(r, [[P.speedUpGood * (cause === 'feeding' ? 1 : 0.6), function () { S.pen.s1 = Math.max(0, S.pen.s1 - 15); log('Throughput improved without additional stoppages.', 'random'); }], [P.speedUpStops * (cause === 'misalign' ? 1.6 : 1), function () { S.stopMult += 0.6; S.misalign += 0.3; S.equip -= 5; log('Conveyor alignment deteriorated at higher speed: more minor stoppages.', 'random'); }], [P.speedUpMaint * (cause === 'misalign' ? 1.5 : 1), function () { doStop(20, 'Unplanned maintenance: conveyor guide rail', 'maint', 'conveyor'); at(20, function () { if (cause === 'misalign') { me.fix(); reveal('s1', cause, 'Maintenance found and corrected conveyor guide misalignment.'); } }); log('Speed increase triggered an unplanned maintenance intervention (20 min).', 'random'); }]]); }); } },
+        { key: 'C', label: 'Schedule 15-minute adjustment', desc: 'Planned stop for maintenance to adjust conveyor guides and infeed.', k: 'fix',
+          rate: rateBy([[function () { return S.known.s1 === 'misalign'; }, 90, 'Targeted planned stop for a confirmed mechanical cause.'], [function () { return S.known.s1 === 'feeding' || S.known.s1notMech; }, 35, 'Evidence pointed away from a mechanical cause.'], [T, 65, 'A short planned stop is a reasonable test, although success is uncertain.']]),
+          apply: function () { doStop(15, 'Planned 15-minute equipment adjustment', 'maint', 'conveyor'); at(15, function () { var p = cause === 'misalign' ? CFG.prob.adjustSuccessMech : CFG.prob.adjustSuccessFeed; if (chance(r, p)) { me.fix(); reveal('s1', cause, cause === 'misalign' ? 'Adjustment restored 115 bpm: conveyor guide misalignment corrected.' : 'Infeed star-wheel reset restored speed: feeding was the issue.'); } else { S.equip = clamp(S.equip + 3, 0, 100); if (cause === 'feeding') S.known.s1notMech = true; log('Adjustment completed but speed was not restored. Mechanical settings within tolerance.', 'random'); } }); } },
+        { key: 'D', label: 'Assign an additional operator', desc: 'Add one operator at the bottle infeed for 60 minutes (overtime cost).', k: 'labour',
+          rate: rateBy([[function () { return S.known.s1 === 'feeding'; }, 90, 'Right resource for a confirmed feeding problem.'], [function () { return S.known.s1 === 'misalign' || S.known.s1mech; }, 30, 'Labour does not fix a mechanical cause.'], [T, 55, 'Plausible low-risk option, but the cause may be mechanical.']]),
+          apply: function () { addOp(60); at(10, function () { if (cause === 'feeding') { me.fix(); reveal('s1', 'feeding', 'Operator identified material-feeding delays at the unscrambler. Feeding restored.'); } else { S.known.s1mech = true; log('Additional operator reports feeding is normal: cause appears mechanical.', 'discovery'); } }); } },
+        { key: 'E', label: 'Investigate bottleneck while running', desc: 'Supervisor and technician observe each station (about 20 min, small speed loss).', k: 'investigate',
+          rate: rateBy([[function () { return !!S.known.s1; }, 50, 'Cause already known; further investigation adds little.'], [T, 85, 'Diagnoses before acting, at modest cost.']]),
+          apply: function () { S.costs.maintenance += 120; S.pen.inv = 3; at(15, function () { delete S.pen.inv; if (chance(r, CFG.prob.investigateFind)) { reveal('s1', cause, 'Investigation identified the root cause: ' + (cause === 'misalign' ? 'conveyor guide misalignment.' : 'inconsistent bottle feeding.')); S.pending.push(me.follow()); } else log('Investigation inconclusive: symptoms intermittent.', 'discovery'); }); } }
+      ] };
+  },
+  follow: function () {
+    var r = S.rng.S1, cause = S.hidden.s1, me = this, mech = cause === 'misalign';
+    return { id: 'S1', followup: true, title: 'Scenario 1 follow-up: Root cause confirmed', what: 'The root cause is ' + (mech ? 'conveyor guide misalignment.' : 'inconsistent bottle feeding at the unscrambler.'), info: knownList(), impl: ['Acting now costs downtime; deferring costs throughput.'],
+      choices: [
+        { key: 'A', label: 'Targeted fix now (10 min)', desc: 'Short planned stop to correct the confirmed cause.', k: 'fix', rate: rateBy([[T, mech ? 90 : 75, 'Evidence-based corrective action.']]), apply: function () { doStop(10, 'Targeted fix: ' + (mech ? 'conveyor guides' : 'unscrambler'), 'maint', mech ? 'conveyor' : 'feeder'); at(10, function () { if (chance(r, 90)) { me.fix(); log('Targeted fix successful: speed restored.', 'random'); } else { S.pen.s1 = 10; log('Targeted fix partly successful.', 'random'); } }); } },
+        { key: 'B', label: 'Assign an additional operator', desc: 'Add one operator for 60 minutes.', k: 'labour', rate: rateBy([[T, mech ? 30 : 85, mech ? 'Labour does not fix misalignment.' : 'Matches the confirmed feeding cause.']]), apply: function () { addOp(60); at(5, function () { if (!mech) { me.fix(); log('Feeding stabilised with extra operator.', 'random'); } else log('Extra operator had no effect on the misalignment.', 'random'); }); } },
+        { key: 'C', label: 'Defer fix to next planned stop', desc: 'Keep running; fix in about 30 minutes.', k: 'continue', rate: rateBy([[T, 60, 'Reasonable if downtime now is costly, but loses throughput meanwhile.']]), apply: function () { at(30, function () { doStop(10, 'Deferred fix at planned stop', 'maint', mech ? 'conveyor' : 'feeder'); at(10, function () { me.fix(); log('Deferred fix completed: speed restored.', 'info'); }); }); } }
+      ] };
+  }
+};
+/* ---------------- Scenario 2 ---------------- */
+SCN.S2 = {
+  name: 'Rising Bottle Rejection Rate',
+  setup: function () { var r = S.rng.S2; var cause = r() < 0.55 ? 'nozzle' : 'sensor'; S.hidden.s2 = cause; S.setpoint = 110; S.rejAdd.s2 = 2.0; log('Rejection rate rising: inspection detecting underfilled bottles.', 'alert'); },
+  fix: function () { S.rejAdd.s2 = 0; S.giveaway = false; S.hidden.s2fixed = true; },
+  build: function () {
+    var r = S.rng.S2, cause = S.hidden.s2, me = this, noz = cause === 'nozzle';
+    function rejWatch() { at(50, function () { if (rejectRate() >= 4 && !S.hidden.s2fixed) setComp('WARNING', 'Rejection rate at or above 4% for an extended period without corrective action.'); }); }
+    return { id: 'S2', title: 'Scenario 2: Rising Bottle Rejection Rate', what: 'The line is producing about ' + fmt(actualSpeed()) + ' bpm. The rejection rate has risen from 0.5% to about ' + rejectRate().toFixed(1) + '%. The automatic inspection system is rejecting bottles as underfilled.',
+      info: ['Rejected bottles are being diverted correctly to the rejection conveyor.', 'Filler bowl level and product temperature are normal.', 'Last inspection sensor verification: start of shift.'].concat(knownList()),
+      impl: ['Every rejected bottle consumes concentrate, bottle and cap.', 'Underfill is a quality and regulatory risk if any escape inspection.'],
+      choices: [
+        { key: 'A', label: 'Reduce production speed', desc: 'Lower the set point to 95 bpm to improve filling consistency.', k: 'throughput', rate: rateBy([[function () { return S.known.s2 === 'sensor'; }, 30, 'Speed does not affect a sensor fault.'], [T, 60, 'Cautious and safe, but costs throughput without diagnosis.']]),
+          apply: function () { S.setpoint = 95; at(10, function () { if (noz) { S.rejAdd.s2 = 0.6; log('Rejection rate improved at lower speed.', 'random'); } else { S.known.s2notSpeed = true; log('Rejections unchanged despite lower speed.', 'discovery'); } }); } },
+        { key: 'B', label: 'Adjust filling parameters', desc: 'Adjust fill volume set point within approved limits.', k: 'fix', rate: rateBy([[function () { return S.known.s2 === 'sensor'; }, 20, 'Adjusting the filler cannot fix sensor drift and adds giveaway risk.'], [function () { return S.known.s2 === 'nozzle'; }, 60, 'Compensates for wear, but does not fix the nozzle.'], [T, 50, 'Adjusting before diagnosis risks product giveaway.']]),
+          apply: function () { at(10, function () { if (noz) wp(r, [[50, function () { S.rejAdd.s2 = 0.3; log('Rejection rate fell to about 0.8%.', 'random'); }], [30, function () { S.rejAdd.s2 = 0.3; S.giveaway = true; log('Rejections fell but overfilling increased product giveaway.', 'random'); }], [20, function () { log('Parameter adjustment made no difference.', 'random'); }]]); else wp(r, [[40, function () { S.giveaway = true; log('Overfilling increased product giveaway; rejections unchanged.', 'random'); }], [60, function () { log('Parameter adjustment made no difference to rejections.', 'random'); }]]); }); } },
+        { key: 'C', label: 'Increase QC sampling', desc: 'QC checks fill weights manually every 10 minutes for 60 minutes.', k: 'investigate', rate: rateBy([[function () { return !!S.known.s2; }, 50, 'Cause already known.'], [T, 85, 'Generates evidence to separate a filling fault from an inspection fault.']]),
+          apply: function () { S.qcUntil = S.t + 60; at(15, function () { if (chance(r, CFG.prob.qcFind)) { reveal('s2', cause, noz ? 'QC checks found filling nozzle No. 4 is worn.' : 'Additional QC checks confirm fill weights are within specification: inspection sensor calibration is incorrect (false rejects).'); S.pending.push(me.follow()); } else log('QC sampling inconclusive so far.', 'discovery'); }); } },
+        { key: 'D', label: 'Schedule controlled maintenance', desc: '20-minute planned stop to inspect and service the filler.', k: 'preventive', rate: rateBy([[function () { return S.known.s2 === 'nozzle'; }, 90, 'Fixes the confirmed cause.'], [function () { return S.known.s2 === 'sensor'; }, 45, 'Filler maintenance is not the right fix for sensor drift.'], [T, 70, 'Controlled response to a likely equipment cause; costs downtime.']]),
+          apply: function () { doStop(20, 'Controlled maintenance: filler', 'maint', 'filler'); at(20, function () { S.equip = clamp(S.equip + 5, 0, 100); if (noz) { if (chance(r, CFG.prob.nozzleFixMaint)) { me.fix(); reveal('s2', 'nozzle', 'Maintenance found and replaced a worn filling nozzle.'); } else { S.rejAdd.s2 = 1.0; log('Nozzle serviced: partial improvement.', 'random'); } } else { if (chance(r, 50)) { me.fix(); reveal('s2', 'sensor', 'Technician found and corrected inspection sensor drift.'); } else { S.known.s2notFiller = true; log('Filler checks found no mechanical fault.', 'discovery'); } } }); } },
+        { key: 'E', label: 'Continue with enhanced monitoring', desc: 'Keep producing; run a reject-system challenge test to validate inspection.', k: 'continue', rate: rateBy([[function () { return S.known.s2 === 'sensor'; }, 55, 'Safe to continue while planning recalibration, but losses continue.'], [T, 45, 'Maintains output with validated controls, but rejection losses may grow.']]),
+          apply: function () { S.costs.quality += 40; log('Reject-system challenge test passed: inspection and rejection controls validated.', 'info'); rejWatch(); at(20, function () { wp(r, [[50, function () { S.rejAdd.s2 = 3.5; S.equip -= 3; log('Rejection rate rose to about 4%.', 'random'); }], [50, function () { log('Rejection rate stable at current level.', 'random'); }]]); }); } }
+      ] };
+  },
+  follow: function () {
+    var me = this, noz = S.hidden.s2 === 'nozzle';
+    return { id: 'S2', followup: true, title: 'Scenario 2 follow-up: Cause confirmed', what: noz ? 'A worn filling nozzle is causing underfills.' : 'The inspection sensor is out of calibration and rejecting good bottles.', info: knownList(), impl: ['Fix now, or defer to a planned stop?'],
+      choices: noz ? [
+        { key: 'A', label: 'Replace nozzle now (15 min)', desc: 'Planned stop to replace the worn nozzle.', k: 'fix', rate: rateBy([[T, 90, 'Evidence-based permanent fix.']]), apply: function () { doStop(15, 'Nozzle replacement', 'maint', 'filler'); at(15, function () { me.fix(); log('Nozzle replaced: rejection back to normal.', 'info'); }); } },
+        { key: 'B', label: 'Slow to 95 bpm until next stop', desc: 'Reduce wear impact; replace in 40 minutes.', k: 'throughput', rate: rateBy([[T, 70, 'Balances output and quality until a planned fix.']]), apply: function () { S.setpoint = 95; S.rejAdd.s2 = 0.6; at(40, function () { doStop(15, 'Nozzle replacement at planned stop', 'maint', 'filler'); at(15, function () { me.fix(); S.setpoint = 115; log('Nozzle replaced; speed returned to 115 bpm.', 'info'); }); }); } },
+        { key: 'C', label: 'Continue and monitor', desc: 'Keep running with the worn nozzle.', k: 'continue', rate: rateBy([[T, 30, 'Accepts avoidable waste with a known defect.']]), apply: function () { at(30, function () { S.rejAdd.s2 += 1.0; log('Nozzle wear worsening: rejections increasing.', 'random'); }); } }
+      ] : [
+        { key: 'A', label: 'Recalibrate sensor now (5 min)', desc: 'Short stop; verify with test bottles.', k: 'fix', rate: rateBy([[T, 92, 'Quick, evidence-based fix.']]), apply: function () { doStop(5, 'Inspection sensor recalibration', 'maint', 'inspection'); at(5, function () { me.fix(); log('Sensor recalibrated and verified: rejection back to normal.', 'info'); }); } },
+        { key: 'B', label: 'Recalibrate at next stop (30 min)', desc: 'Accept false rejects until then.', k: 'continue', rate: rateBy([[T, 60, 'Acceptable, but wastes good product meanwhile.']]), apply: function () { at(30, function () { doStop(5, 'Sensor recalibration at planned stop', 'maint', 'inspection'); at(5, function () { me.fix(); }); }); } },
+        { key: 'C', label: 'Continue with QC re-checking rejects', desc: 'QC re-inspects rejected bottles for the rest of the shift.', k: 'continue', rate: rateBy([[T, 40, 'Labour-intensive workaround for a simple fix.']]), apply: function () { S.qcUntil = CFG.shift; } }
+      ] };
+  }
+};
+/* ---------------- Scenario 3 ---------------- */
+SCN.S3 = {
+  name: 'Packaging Material Shortage',
+  setup: function () { S.setpoint = 100; S.caps.A = Math.min(S.caps.A, 6000); S.del3 = { at: S.t + CFG.deliveryLead, qty: CFG.deliveryQty, type: 'A' }; log('Stock count: only ' + fmt(S.caps.A) + ' caps (type A) remain. Next delivery due in ' + CFG.deliveryLead + ' min.', 'alert'); },
+  build: function () {
+    var r = S.rng.S3, d = S.del3, P = CFG.prob;
+    var cover = Math.round(S.caps.A / Math.max(1, actualSpeed()));
+    function baseDelivery(expedite) {
+      if (expedite) wp(r, [[P.expediteSuccess, function () { d.at = S.t + 45; log('Expedited replenishment confirmed for ' + 45 + ' min from now.', 'random'); }], [15, function () { S.deliveries.push({ at: S.t + 45, qty: 10000, type: 'A', note: ' (expedited part load)' }); d.qty -= 10000; log('Expedite partly successful: 10,000 caps in 45 min, balance on schedule.', 'random'); }], [15, function () { log('Expedite failed: supplier cannot bring delivery forward.', 'random'); }]]);
+      else wp(r, [[P.deliveryEarly, function () { d.at -= 20; log('Supplier advises delivery will arrive 20 min early.', 'random'); }], [100 - P.deliveryEarly - P.deliveryLate, function () { log('Supplier confirms delivery on schedule.', 'random'); }], [P.deliveryLate, function () { var x = 30 + Math.round(r() * 30); d.at += x; log('Delivery delayed by ' + x + ' min.', 'random'); }]]);
+      if (chance(r, P.materialFail)) { d.qty = Math.round(d.qty / 2); d.note = ' (half the load failed incoming inspection and is quarantined)'; }
+      if (chance(r, P.extraStock)) at(20, function () { S.caps.A += 2000; log('Warehouse found 2,000 additional approved caps.', 'random'); });
+      S.deliveries.push(d);
+    }
+    return { id: 'S3', title: 'Scenario 3: Packaging Material Shortage', what: 'The line is running at about ' + fmt(actualSpeed()) + ' bpm. Only ' + fmt(S.caps.A) + ' type A caps remain (enough for about ' + cover + ' minutes). The next delivery is expected in ' + CFG.deliveryLead + ' minutes.',
+      info: ['Sunquick Orange and Mango use type A caps.', 'Sunquick Lemon uses type B caps: ' + fmt(S.caps.B) + ' approved in stock.', 'Flavour change to Lemon uses a validated short changeover (about 30 min each way).'].concat(knownList()),
+      impl: ['If caps run out, the line will be starved and idle.', 'Expediting adds logistics cost; changing product affects order schedules.'],
+      choices: [
+        { key: 'A', label: 'Continue production normally', desc: 'Maximise output now and hope the delivery arrives in time.', k: 'continue', rate: rateBy([[function () { return cover >= CFG.deliveryLead; }, 80, 'Stock covers the lead time.'], [T, 45, 'Likely to exhaust caps before the delivery.']]), apply: function () { baseDelivery(false); } },
+        { key: 'B', label: 'Reduce production speed', desc: 'Lower set point to 70 bpm to stretch caps.', k: 'throughput', rate: rateBy([[T, 70, 'Stretches stock to bridge the gap at a known throughput cost.']]), apply: function () { S.setpoint = 70; baseDelivery(false); at(CFG.deliveryLead, function () { if (S.setpoint === 70) { S.setpoint = 110; log('Set point returned to 110 bpm.', 'info'); } }); } },
+        { key: 'C', label: 'Request expedited replenishment', desc: 'Pay for an urgent delivery (RM ' + fmt(CFG.expediteCost) + ').', k: 'cost', rate: rateBy([[function () { return cover < CFG.deliveryLead - 20; }, 75, 'Proportionate spend to protect continuity.'], [T, 50, 'Cost may not be justified for a small gap.']]), apply: function () { S.costs.logistics += CFG.expediteCost; baseDelivery(true); } },
+        { key: 'D', label: 'Change to Sunquick Lemon', desc: 'Validated changeover to a product with approved type B caps, then return.', k: 'balance', rate: rateBy([[function () { return !!ord('B'); }, 45, 'Extra changeovers conflict with the urgent Mango order.'], [T, 65, 'Keeps equipment productive, but changeovers cost time.']]), apply: function () { baseDelivery(false); var cur = S.product; if (S.plan.length && S.plan[0].prod === cur) S.plan[0].co = 30; else S.plan.unshift({ prod: cur, n: Infinity, co: 30 }); S.plan.unshift({ prod: 'LEMON', n: Math.min(5000, S.caps.B), co: 30 }); checkPlan(); } },
+        { key: 'E', label: 'Bring forward maintenance or cleaning', desc: 'Run until caps run out, then use waiting time for planned maintenance.', k: 'preventive', rate: rateBy([[function () { return S.equip < 80; }, 75, 'Turns unavoidable waiting time into reliability gains.'], [T, 55, 'Useful, but equipment does not need it urgently.']]), apply: function () { S.starveMaint = true; S.costs.maintenance += 100; baseDelivery(false); } }
+      ] };
+  }
+};
+/* ---------------- Scenario 4 ---------------- */
+SCN.S4 = {
+  name: 'Unexpected Priority Customer Order',
+  setup: function () {
+    var A = ord('A'); A.qty = S.goodBy.ORANGE + 8000; var adj = Math.round(CFG.changeover * CFG.initSpeed); S.targetAdj = adj; S.target = Math.max(1, S.target - adj); log('Shift target revised by ' + fmt(adj) + ' bottles to allow for the planned changeover (illustrative planning rule).', 'info');
+    S.orders.push({ id: 'B', name: 'Urgent: Sunquick Mango', prod: 'MANGO', qty: 6000, due: CFG.shift, fg: 0, revised: false });
+    log('Urgent order received: 6,000 Sunquick Mango. Orange balance confirmed at 8,000.', 'alert');
+  },
+  build: function () {
+    var r = S.rng.S4, P = CFG.prob, me = this, B = ord('B');
+    var rate = Math.max(1, actualSpeed() * (1 - rejectRate() / 100)), rem = CFG.shift - S.t;
+    var need = Math.round(8000 / rate + CFG.changeover + 6000 / rate);
+    function extras() { if (chance(r, 15)) at(30, function () { var A = ord('A'); A.qty = Math.max(S.goodBy.ORANGE, A.qty - 2000); A.revised = true; log('Existing customer reduced the Orange call-off by 2,000 bottles (accepted revision).', 'random'); }); if (chance(r, 10)) at(40, function () { S.mangoLimit = 5000; log('Raw material update: Mango concentrate sufficient for only 5,000 bottles.', 'random'); }); }
+    var feasible = need <= rem;
+    return { id: 'S4', title: 'Scenario 4: Unexpected Priority Customer Order', what: 'A key customer requests an urgent order of 6,000 bottles of Sunquick Mango. The line is producing Sunquick Orange with 8,000 bottles remaining on the current order.',
+      info: ['Delivery deadline: 6 hours. Transit takes the hours after this shift, so the order must be loaded by end of shift (' + rem + ' min left).', 'Product changeover: about ' + CFG.changeover + ' min. One line available.', 'Estimated time to finish both orders: about ' + need + ' min.', 'Some Mango finished goods may be in the warehouse, subject to QC release.'].concat(knownList()),
+      impl: [feasible ? 'Both orders look achievable, but with little margin.' : 'Both orders cannot be completed in full in the remaining time at current performance.', 'Each changeover costs time, cleaning cost and restart checks.'],
+      choices: me.schedChoices(r, feasible, extras, true) };
+  },
+  schedChoices: function (r, feasible, extras, withNeg) {
+    var me = this, P = CFG.prob;
+    var ch = [
+      { key: 'A', label: 'Complete current order first', desc: 'Finish 8,000 Orange, then change over to Mango.', k: 'balance', rate: rateBy([[function () { return feasible; }, 70, 'Feasible with one changeover.'], [T, 45, 'Likely to miss the urgent order.']]), apply: function () { S.plan = [{ prod: 'ORANGE', until: 'A' }, { prod: 'MANGO', until: 'B' }, { prod: 'MANGO', n: Infinity }]; extras(); } },
+      { key: 'B', label: 'Switch immediately to Mango', desc: 'Change over now, produce 6,000 Mango, then return to Orange.', k: 'balance', rate: rateBy([[T, 55, 'Prioritises the urgent order but needs two changeovers and delays Orange.']]), apply: function () { S.plan = [{ prod: 'MANGO', until: 'B' }, { prod: 'ORANGE', until: 'A' }, { prod: 'ORANGE', n: Infinity }]; extras(); checkPlan(); } },
+      { key: 'C', label: 'Partial batch, then switch', desc: 'Make 4,000 more Orange, switch to Mango, then finish Orange.', k: 'balance', rate: rateBy([[T, 60, 'Balances both customers but adds a second changeover.']]), apply: function () { S.plan = [{ prod: 'ORANGE', n: 4000 }, { prod: 'MANGO', until: 'B' }, { prod: 'ORANGE', until: 'A' }, { prod: 'ORANGE', n: Infinity }]; extras(); } },
+      { key: 'D', label: 'Use approved finished goods stock', desc: 'Request QC release of Mango stock; produce the balance after Orange.', k: 'investigate', rate: rateBy([[T, 80, 'Uses existing stock before adding production load.']]), apply: function () { S.plan = [{ prod: 'ORANGE', until: 'A' }, { prod: 'MANGO', until: 'B' }, { prod: 'MANGO', n: Infinity }]; extras(); at(5, function () { var B = ord('B'); if (chance(r, P.fgRelease)) { var q = 1500 + Math.round(r() * 3000); B.fg = q; log('QC released ' + fmt(q) + ' bottles of Mango finished stock for the urgent order.', 'random'); } else log('Mango finished stock is on QC hold and cannot be released.', 'random'); }); } }
+    ];
+    if (withNeg) ch.push({ key: 'E', label: 'Negotiate revised delivery', desc: 'Ask the customer to accept a partial delivery (3,500 now, balance later).', k: 'balance', rate: rateBy([[function () { return !feasible; }, 75, 'Proactive and realistic when capacity is short.'], [T, 55, 'May be unnecessary and affects customer goodwill.']]),
+      apply: function () { S.plan = [{ prod: 'ORANGE', until: 'A' }, { prod: 'MANGO', until: 'B' }, { prod: 'MANGO', n: Infinity }]; extras(); at(10, function () { var B = ord('B'); if (chance(r, P.partialAccept)) { B.qty = 3500; B.revised = true; log('Customer accepted a revised commitment of 3,500 bottles this shift.', 'random'); } else { log('Customer declined a partial delivery.', 'random'); S.pending.push({ id: 'S4', followup: true, title: 'Scenario 4 follow-up: Customer declined', what: 'The customer requires the full 6,000 Mango bottles by the deadline. Choose a schedule.', info: knownList(), impl: ['Time is running out.'], choices: me.schedChoices(r, false, function () {}, false) }); } }); } });
+    return ch;
+  }
+};
+/* ---------------- Scenario 5 ---------------- */
+SCN.S5 = {
+  name: 'Accumulating Minor Equipment Faults',
+  preset: function () { S.wear = 1.5; S.hidden.wearGrowing = true; S.hidden.s5 = 'bearing'; },
+  setup: function () { if (!S.hidden.s5) this.preset(); log('Three minor stoppages in the last hour.', 'alert'); },
+  fix: function () { S.wear = 0; S.hidden.wearGrowing = false; S.stopMult = Math.max(1, S.stopMult * 0.8); },
+  build: function () {
+    var r = S.rng.S5, P = CFG.prob, me = this;
+    return { id: 'S5', title: 'Scenario 5: Accumulating Minor Equipment Faults', what: 'The line is running at about ' + fmt(actualSpeed()) + ' bpm against a target of 120 bpm. There have been three minor stoppages in the previous hour, averaging 2 minutes each.',
+      info: ['Maintenance availability is limited: one technician is attending a breakdown elsewhere.', 'Product quality is within specification.', 'Stoppages occur around the capper infeed.'].concat(knownList()),
+      impl: ['Minor stoppages may accumulate and trigger a protective shutdown.', 'Downtime now may prevent larger losses later.'],
+      choices: [
+        { key: 'A', label: 'Continue with enhanced monitoring', desc: 'Keep producing and log every stoppage.', k: 'continue', rate: rateBy([[function () { return S.equip < 80; }, 40, 'Allows a deteriorating condition to escalate.'], [T, 50, 'Maintains output, but the trend is unaddressed.']]), apply: function () { at(30, function () { wp(r, [[40, function () { doStop(8, 'Bottle jam at capper infeed', 'minor'); log('Bottle jam at capper infeed: 8 min stop.', 'random'); }], [30, function () { S.wear += 0.3; log('Sensor warning on capper star-wheel.', 'random'); }], [30, function () { log('No further escalation this half hour.', 'random'); }]]); }); } },
+        { key: 'B', label: 'Reduce operating speed', desc: 'Lower set point to 100 bpm for stability.', k: 'throughput', rate: rateBy([[T, 65, 'Trades throughput for stability while maintenance is scarce.']]), apply: function () { S.setpoint = 100; at(20, function () { if (chance(r, P.slowStabilise)) { S.hidden.wearGrowing = false; S.stopMult *= 0.7; log('Reduced speed stabilised the equipment.', 'random'); } else log('Stoppages persist at reduced speed.', 'random'); }); } },
+        { key: 'C', label: 'Inspection at next planned stop', desc: 'Book the technician for the next planned stop (about 30 min).', k: 'preventive', rate: rateBy([[T, 70, 'Early diagnosis without immediate downtime; depends on technician.']]), apply: function () { var dl = 30; if (chance(r, P.techDelay)) { dl += 20; at(30, function () { log('Maintenance technician delayed by 20 min.', 'random'); }); } at(dl, function () { doStop(10, 'Maintenance inspection: capper', 'maint', 'capper'); at(10, function () { if (chance(r, 80)) { me.fix(); reveal('s5', 'bearing', 'Inspection found and replaced a worn capper star-wheel bearing.'); } else log('Inspection found nothing conclusive.', 'discovery'); }); }); } },
+        { key: 'D', label: '20-minute preventive intervention', desc: 'Stop now for preventive maintenance on the capper.', k: 'preventive', rate: rateBy([[function () { return S.equip < 85; }, 80, 'Proactive: fixes the trend before it escalates.'], [T, 70, 'Proactive, at a cost of immediate downtime.']]), apply: function () { doStop(20, 'Preventive intervention: capper', 'maint', 'capper'); at(20, function () { if (chance(r, P.preventiveSuccess)) { me.fix(); S.equip = clamp(S.equip + 15, 0, 100); reveal('s5', 'bearing', 'Preventive work restored full reliability (worn bearing replaced).'); } else { S.wear *= 0.5; S.equip = clamp(S.equip + 8, 0, 100); log('Preventive work partly successful.', 'random'); } }); } },
+        { key: 'E', label: 'Assign operator to monitor station', desc: 'One operator watches the capper for 90 min and clears jams quickly.', k: 'labour', rate: rateBy([[T, 60, 'Faster response, but treats symptoms and stretches labour.']]), apply: function () { addOp(90); S.stopDur = 1; at(90, function () { S.stopDur = CFG.stopDuration; }); at(30, function () { if (chance(r, 25)) { S.pen.labour = 8; log('Packing area short-handed: labeller infeed slowed.', 'random'); at(60, function () { delete S.pen.labour; }); } }); } }
+      ] };
+  }
+};
+/* ---------------- Protective shutdown (follow-up) ---------------- */
+SCN.SD = {
+  build: function () {
+    var r = S.rng.SD; S.shutdowns++;
+    log('Repeated faults triggered a protective shutdown.', 'alert');
+    return { id: 'SD', followup: true, title: 'Protective Shutdown', what: 'Repeated faults have triggered the line\'s protective shutdown. The line is stopped.', info: ['Approved procedure: lockout, fault-find, then documented restart checks.'].concat(knownList()), impl: ['Skipping restart checks is a breach of mandatory procedure.'],
+      choices: [
+        { key: 'A', label: 'Lockout, fault-find and restart checks', desc: '15 min: isolate, find the fault, complete the restart checklist.', k: 'fix', rate: rateBy([[T, 90, 'Follows mandatory procedure and addresses the cause.']]), apply: function () { doStop(15, 'Protective shutdown: fault-finding and restart checks', 'safety'); S.maint = { station: 'capper' }; S.costs.maintenance += CFG.maintCallout; at(15, function () { S.maint = null; if (chance(r, 70)) { SCN.S5.fix(); log('Fault found and fixed during shutdown.', 'random'); } else { S.wear *= 0.6; log('Restart checks complete; fault partly resolved.', 'random'); } }); } },
+        { key: 'B', label: 'Quarantine recent output, then restart checks', desc: '20 min: QC holds last 10 minutes of output, then full restart checklist.', k: 'fix', rate: rateBy([[T, 85, 'Thorough and compliant; slightly longer downtime.']]), apply: function () { doStop(20, 'Protective shutdown: quarantine and restart checks', 'safety'); S.costs.quality += 60; at(20, function () { SCN.S5.fix(); log('Quarantined output released after checks; line restarted.', 'info'); }); } },
+        { key: 'C', label: 'Reset and restart immediately', desc: 'Visual check only; skip the documented restart checklist.', k: 'unsafe', rate: rateBy([[T, 0, 'Bypassing mandatory restart checks is a critical violation.']]), apply: function () { setComp('FAIL', 'Line restarted after a protective shutdown without completing mandatory restart checks.'); at(10, function () { if (chance(r, 50)) { doStop(6, 'Repeat fault after unchecked restart', 'minor'); log('Fault recurred shortly after the unchecked restart.', 'random'); } }); } }
+      ] };
+  }
+};
+/* ===== User interface, animation and reporting ===== */
+var $ = function (id) { return document.getElementById(id); };
+var running = false, started = false, modalOpen = false, mult = 1, acc = 0, lastTs = 0, mode = 'ALL', seed = 20261214;
+var runsHistory = []; try { runsHistory = JSON.parse(localStorage.getItem('blms_runs') || '[]'); } catch (e) { }
+var curDecision = null;
+
+function col(v, thr, lowerBetter) { if (lowerBetter) return v <= thr[0] ? 'g' : v <= thr[1] ? 'a' : 'r'; return v >= thr[0] ? 'g' : v >= thr[1] ? 'a' : 'r'; }
+function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+UI.toast = function (msg, type) {
+  var el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = 'T+' + S.t + ' min  ' + msg;
+  $('toasts').appendChild(el); setTimeout(function () { el.remove(); }, 6000);
+  while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
+};
+UI.openDecision = function (d) {
+  modalOpen = true; curDecision = d;
+  var h = '<div class="tag">' + (d.followup ? 'FOLLOW-UP DECISION' : 'OPERATIONAL EVENT') + '  |  T+' + S.t + ' min</div><h2>' + esc(d.title) + '</h2>';
+  h += '<div class="cols"><div><h3>What happened</h3><p>' + esc(d.what) + '</p><h3>Available information</h3><ul>' + d.info.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><h3>Potential implications</h3><ul>' + d.impl.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+  h += '<div><h3>Current operating conditions</h3><table class="ct">' + cond().map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table></div></div>';
+  h += '<h3>Your decision</h3><div class="choices">' + d.choices.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + c.key + '. ' + esc(c.label) + '</b><span>' + esc(c.desc) + '</span></button>'; }).join('') + '</div>';
+  showModal(h, true);
+  document.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { choose(+b.dataset.i); }; });
+};
+function choose(i) {
+  var d = curDecision, c = d.choices[i], rt = c.rate();
+  S.decisions.push({ t: S.t, sid: d.id, title: d.title, key: c.key, label: c.label, score: rt[0], note: rt[1], k: c.k, followup: !!d.followup, knownAtTime: knownList().length > 0 });
+  log('Decision: ' + d.title.split(':')[0] + ' ' + c.key + ', ' + c.label + '.', 'info');
+  c.apply(); S.actual = lineRunning() ? actualSpeed() : 0; $('sp').value = S.setpoint; $('spv').textContent = S.setpoint;
+  hideModal(); modalOpen = false; curDecision = null;
+}
+function showModal(html, locked) { $('mbody').innerHTML = html; $('modal').classList.add('on'); $('mclose').style.display = locked ? 'none' : ''; }
+function hideModal() { $('modal').classList.remove('on'); }
+UI.finished = function () { running = false; updateDash(true); saveRun(); setTimeout(showReport, 400); };
+
+/* ---------- controls ---------- */
+function reset(keepSeed) {
+  if (!keepSeed) seed = (parseInt($('seed').value, 10) >>> 0) || 1;
+  $('seed').value = seed; mode = $('mode').value; newState(seed, mode);
+  running = false; started = false; modalOpen = false; acc = 0; hideModal(); bottles = []; rejBottles = []; $('log').innerHTML = '';
+  $('sp').max = CFG.rated; $('sp').value = S.setpoint; $('spv').textContent = S.setpoint; $('pause').textContent = 'Pause'; updateDash();
+}
+function start() { if (S.done) return; if (!started) { started = true; } running = true; $('pause').textContent = 'Pause'; }
+function bind() {
+  $('start').onclick = start;
+  $('pause').onclick = function () { if (!started || S.done) return; running = !running; this.textContent = running ? 'Pause' : 'Resume'; };
+  $('reset').onclick = function () { reset(false); };
+  $('replay').onclick = function () { reset(true); start(); };
+  $('newseed').onclick = function () { $('seed').value = Math.floor(Math.random() * 1e6); reset(false); };
+  $('mode').onchange = function () { reset(false); };
+  document.querySelectorAll('.spd').forEach(function (b) { b.onclick = function () { mult = +b.dataset.m; document.querySelectorAll('.spd').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+  $('sp').oninput = function () { $('spv').textContent = this.value; };
+  $('sp').onchange = function () { if (S.done) return; var v = +this.value; if (v !== S.setpoint) { S.setpoint = v; log('Supervisor changed line set point to ' + v + ' bpm.', 'info'); S.decisions.push({ t: S.t, sid: 'MAN', title: 'Manual set point change', key: '-', label: 'Set point ' + v + ' bpm', score: v > 115 && (S.wear > 0.5 || S.misalign > 0.3 || rejectRate() > 1.5) ? 35 : 65, note: v > 115 ? 'Higher speed increases wear and stoppage risk.' : 'Speed adjustment.', k: 'throughput', manual: true }); } };
+  $('settings').onclick = openSettings; $('report').onclick = function () { if (S.t > 0) showReport(); };
+  $('guide').onclick = function () { showModal($('guideTpl').innerHTML, false); };
+  $('mclose').onclick = function () { if (!curDecision) hideModal(); };
+}
+
+/* ---------- settings ---------- */
+var LABELS = { shift: 'Shift duration (min)', target: 'Production target (good bottles)', rated: 'Rated speed (bpm)', initSpeed: 'Initial operating speed (bpm)', initReject: 'Initial rejection rate (%)', initEquip: 'Initial equipment condition (0-100)', capsInit: 'Initial caps type A', capsBInit: 'Initial caps type B', crew: 'Crew size', labourPerOpMin: 'Labour RM per operator-minute', overtimeMult: 'Overtime multiplier', materialPerBottle: 'Material RM per bottle filled', wasteDisposal: 'Waste disposal RM per reject', giveawayPerBottle: 'Giveaway RM per bottle (when overfilling)', maintCallout: 'Maintenance call-out RM', maintPerMin: 'Maintenance RM per minute', expediteCost: 'Expedited delivery RM', changeoverCost: 'Changeover cleaning RM', qcSamplingPerMin: 'Extra QC sampling RM per minute', otherPerMin: 'Other operating cost RM per minute', stopBase: 'Base minor stoppage probability per minute', stopDuration: 'Minor stoppage duration (min)', shutdownStops: 'Stoppages that trigger protective shutdown', shutdownWindow: 'Shutdown window (min)', changeover: 'Standard changeover (min)', deliveryLead: 'Cap delivery lead time (min)', deliveryQty: 'Cap delivery quantity' };
+function openSettings() {
+  var h = '<h2>Facilitator settings</h2><p class="note">All values are illustrative training assumptions. Applying settings resets the shift. Pairs are [full-score value, zero-score value] for targets and [green limit, amber limit] for thresholds.</p><div class="sgrid">';
+  Object.keys(CFG).forEach(function (k) {
+    var v = CFG[k];
+    if (typeof v === 'number') h += '<label>' + (LABELS[k] || k) + '<input data-k="' + k + '" value="' + v + '"></label>';
+    else { h += '<div class="sgroup"><h3>' + { prob: 'Outcome probabilities (%)', targets: 'Scoring targets', weights: 'Score weights', thr: 'Colour thresholds' }[k] + '</h3>'; Object.keys(v).forEach(function (j) { h += '<label>' + j + '<input data-k="' + k + '.' + j + '" value="' + v[j] + '"></label>'; }); h += '</div>'; }
+  });
+  h += '</div><div class="row"><button id="sApply" class="pri">Apply and reset</button><button id="sDef">Restore defaults</button></div>';
+  showModal(h, false);
+  $('sApply').onclick = function () {
+    document.querySelectorAll('.sgrid input').forEach(function (inp) {
+      var p = inp.dataset.k.split('.'), raw = inp.value;
+      if (p.length === 1) { var n = parseFloat(raw); if (isFinite(n) && n >= 0) CFG[p[0]] = n; }
+      else { var cur = CFG[p[0]][p[1]]; if (Array.isArray(cur)) { var a = raw.split(',').map(parseFloat); if (a.length === 2 && a.every(isFinite)) CFG[p[0]][p[1]] = a; } else { var m = parseFloat(raw); if (isFinite(m) && m >= 0) CFG[p[0]][p[1]] = m; } }
+    });
+    CFG.shift = Math.max(30, Math.round(CFG.shift)); CFG.rated = Math.max(10, CFG.rated); CFG.initSpeed = Math.min(CFG.initSpeed, CFG.rated); CFG.target = Math.max(1, Math.round(CFG.target)); CFG.initEquip = clamp(CFG.initEquip, 0, 100);
+    hideModal(); reset(false);
+  };
+  $('sDef').onclick = function () { CFG = JSON.parse(JSON.stringify(DEFAULT_CFG)); hideModal(); reset(false); };
+}
+
+/* ---------- dashboard ---------- */
+var lastDash = 0;
+function updateDash(final) {
+  var k = kpis(!!final && S.done), th = CFG.thr;
+  var cards = [
+    ['Production Achievement', k.pa.toFixed(1) + '%', col(k.pa, th.pa)],
+    ['Quality Yield', k.qy.toFixed(2) + '%', col(k.qy, th.qy)],
+    ['Equipment Availability', k.av.toFixed(1) + '%', col(k.av, th.av)],
+    ['Operating Cost', S.good ? 'RM ' + k.cost.toFixed(3) + '/btl' : 'n/a', S.good ? col(k.cost, th.cost, true) : 'a'],
+    ['On-Time Delivery' + (k.otifProjected ? ' (projected)' : ''), k.otif.toFixed(0) + '%', col(k.otif, th.otif)],
+    ['Safety and Compliance', k.comp, k.comp === 'PASS' ? 'g' : k.comp === 'WARNING' ? 'a' : 'r']
+  ];
+  $('kpis').innerHTML = cards.map(function (c) { return '<div class="kpi ' + c[2] + '"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>'; }).join('');
+  var rr = rejectRate(), capT = PRODUCTS[S.changeoverLeft ? S.nextProduct : S.product].cap;
+  var ops = [
+    ['Line status', S.status + (S.stopReason && S.status === 'Stopped' ? ': ' + S.stopReason : '') + (S.status === 'Changeover' ? ' (' + S.changeoverLeft + ' min left)' : ''), S.status === 'Running' ? 'g' : S.status === 'Changeover' ? 'a' : 'r'],
+    ['Product', PRODUCTS[S.product].name, 'n'],
+    ['Current speed', fmt(S.actual) + ' bpm (set ' + S.setpoint + ')', col(S.actual, th.speed)],
+    ['Good bottles', fmt(S.good) + ' / ' + fmt(S.target), 'n'],
+    ['Rejected bottles', fmt(S.rej) + ' (rate ' + rr.toFixed(1) + '%)', col(rr, th.reject, true)],
+    ['Remaining shift time', (CFG.shift - S.t) + ' min', 'n'],
+    ['Accumulated downtime', S.downtime + ' min', S.downtime < 20 ? 'g' : S.downtime < 45 ? 'a' : 'r'],
+    ['Equipment condition', Math.round(S.equip) + '/100', col(S.equip, th.equip)],
+    ['Caps type A / B', fmt(S.caps.A) + ' / ' + fmt(S.caps.B), col(S.caps[capT], th.caps)],
+    ['Total cost', 'RM ' + fmt(k.totalCost), 'n']
+  ];
+  $('ops').innerHTML = ops.map(function (o) { return '<div class="op ' + o[2] + '"><span>' + o[0] + '</span><b>' + esc(o[1]) + '</b></div>'; }).join('') +
+    '<div class="orders"><span>Outstanding customer orders</span>' + S.orders.map(function (o) { var f = fulfilled(o), pct = Math.min(100, f / o.qty * 100); return '<div class="ord"><div>' + esc(o.name) + (o.revised ? ' (revised)' : '') + ': ' + fmt(Math.min(f, o.qty)) + ' / ' + fmt(o.qty) + '</div><i><em style="width:' + pct + '%"></em></i></div>'; }).join('') + '</div>';
+  var lg = $('log'); if (lg.childElementCount !== S.log.length) { lg.innerHTML = S.log.slice(-60).reverse().map(function (e) { return '<div class="le ' + e.type + '"><b>T+' + e.t + '</b> ' + esc(e.msg) + '</div>'; }).join(''); }
+  $('clock').textContent = 'T+' + S.t + ' / ' + CFG.shift + ' min';
+}
+
+/* ---------- animation ---------- */
+var cv, cx, W = 1280, H = 560, bottles = [], rejBottles = [], spawnAcc = 0, belt = 0, tAnim = 0, packed = 0;
+var LY = 250, X0 = 150, XF = 350, XC = 505, XI = 645, XD = 700, XP = 870;
+var people = [];
+function initPeople() {
+  people = [
+    { role: 'Operator', c: '#5dade2', x: 110, y: 340, hx: 110, hy: 340 },
+    { role: 'Operator', c: '#5dade2', x: 350, y: 340, hx: 350, hy: 340 },
+    { role: 'Supervisor', c: '#f5f5f5', x: 560, y: 345, hx: 560, hy: 345 },
+    { role: 'Technician', c: '#f39c12', x: 230, y: 480, hx: 230, hy: 480 },
+    { role: 'Technician', c: '#f39c12', x: 290, y: 480, hx: 290, hy: 480 },
+    { role: 'QC', c: '#58d68d', x: 580, y: 480, hx: 580, hy: 480 },
+    { role: 'Warehouse', c: '#bb8fce', x: 960, y: 330, hx: 960, hy: 330 },
+    { role: 'Extra operator', c: '#85c1e9', x: 60, y: 520, hx: 60, hy: 520, extra: true }
+  ];
+}
+var STX = { feeder: 100, conveyor: 430, filler: 350, capper: XC, inspection: XI };
+function updPeople(dt) {
+  var p = people, m = S.maint, run = lineRunning();
+  if (m) { p[3].tx = STX[m.station] - 20; p[3].ty = 330; p[4].tx = STX[m.station] + 25; p[4].ty = 330; } else { p[3].tx = p[3].hx; p[3].ty = p[3].hy; p[4].tx = p[4].hx; p[4].ty = p[4].hy; }
+  if (S.status === 'Changeover') { p[3].tx = XF + 40; p[3].ty = 330; p[0].tx = XF - 40; p[0].ty = 330; } else { p[0].tx = p[0].hx; p[0].ty = p[0].hy; }
+  var qc = S.t < S.qcUntil || S.rej > 0 && rejectRate() > 1.5; p[5].tx = qc ? XI + 10 : p[5].hx; p[5].ty = qc ? 330 : p[5].hy;
+  p[2].tx = modalOpen ? 450 : 420 + Math.sin(tAnim / 6) * 260; p[2].ty = 345;
+  p[6].tx = run ? (Math.sin(tAnim * 0.8) > 0 ? XP + 30 : 1050) : 980; p[6].ty = 330;
+  p[7].show = S.extraOps > 0; p[7].tx = S.extraOps ? (S.hidden.s5 && S.stopDur === 1 ? XC : 70) : 60; p[7].ty = S.extraOps ? 330 : 520;
+  p.forEach(function (q) { var dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy), v = 110 * Math.min(3, Math.sqrt(mult)) * dt; q.moving = d > 2; if (d > v) { q.x += dx / d * v; q.y += dy / d * v; } else { q.x = q.tx; q.y = q.ty; } q.working = !q.moving && ((q.role === 'Technician' && (m || S.status === 'Changeover')) || (q.role === 'QC' && qc) || q.role === 'Operator'); });
+}
+function stick(q) {
+  if (q.extra && !q.show) return;
+  var x = q.x, y = q.y, ph = tAnim * 8, sw = q.moving ? Math.sin(ph) * 7 : 0, arm = q.working ? Math.sin(ph * 0.8) * 9 : 0;
+  cx.strokeStyle = q.c; cx.lineWidth = 2.4; cx.lineCap = 'round';
+  cx.beginPath(); cx.arc(x, y - 34, 6, 0, 7); cx.stroke();
+  cx.beginPath(); cx.moveTo(x, y - 28); cx.lineTo(x, y - 10);
+  cx.moveTo(x, y - 10); cx.lineTo(x - 6 + sw, y + 4); cx.moveTo(x, y - 10); cx.lineTo(x + 6 - sw, y + 4);
+  cx.moveTo(x, y - 24); cx.lineTo(x - 9, y - 16 + arm * 0.3); cx.moveTo(x, y - 24); cx.lineTo(x + 10, y - 22 - arm); cx.stroke();
+  cx.fillStyle = q.c; cx.fillRect(x - 6, y - 43, 12, 3);
+  if (q.role === 'Technician' && q.working) { cx.strokeStyle = '#ccc'; cx.beginPath(); cx.moveTo(x + 10, y - 22 - arm); cx.lineTo(x + 18, y - 30 - arm); cx.stroke(); }
+  if (q.role === 'Warehouse' && lineRunning()) { cx.fillStyle = '#a67c52'; cx.fillRect(x + 6, y - 28, 12, 10); }
+  cx.fillStyle = '#8fa3bf'; cx.font = '10px sans-serif'; cx.textAlign = 'center'; cx.fillText(q.role, x, y + 16);
+}
+function light(x, y, c, blink) { var on = !blink || Math.floor(tAnim * 3) % 2 === 0; cx.fillStyle = '#1b2a40'; cx.fillRect(x - 6, y - 22, 12, 22); cx.fillStyle = on ? c : '#333'; cx.beginPath(); cx.arc(x, y - 11, 4.5, 0, 7); cx.fill(); if (on) { cx.globalAlpha = 0.25; cx.beginPath(); cx.arc(x, y - 11, 9, 0, 7); cx.fill(); cx.globalAlpha = 1; } }
+var G = '#2ecc71', A = '#f5a623', R = '#e74c3c', B = '#3fa9f5';
+function station(x, w, label, lc, blink) { cx.fillStyle = '#22385a'; cx.fillRect(x - w / 2, LY - 90, w, 80); cx.strokeStyle = '#3d5a85'; cx.strokeRect(x - w / 2, LY - 90, w, 80); cx.fillStyle = '#cfe0f5'; cx.font = 'bold 12px sans-serif'; cx.textAlign = 'center'; cx.fillText(label, x, LY - 98); light(x + w / 2 - 10, LY - 62, lc, blink); }
+function area(x, y, w, h, label) { cx.fillStyle = 'rgba(40,62,96,0.35)'; cx.fillRect(x, y, w, h); cx.strokeStyle = '#2b4469'; cx.setLineDash([5, 4]); cx.strokeRect(x, y, w, h); cx.setLineDash([]); cx.fillStyle = '#7f98bb'; cx.font = '11px sans-serif'; cx.textAlign = 'left'; cx.fillText(label, x + 6, y + 14); }
+function bottle(x, y, fill, cap, colr, rej) { cx.fillStyle = 'rgba(200,225,255,0.25)'; cx.fillRect(x - 5, y - 24, 10, 22); cx.fillStyle = colr; var fh = 20 * fill; cx.fillRect(x - 5, y - 2 - fh, 10, fh); cx.strokeStyle = rej ? R : '#9fb8d8'; cx.lineWidth = 1; cx.strokeRect(x - 5, y - 24, 10, 22); cx.fillRect; if (cap) { cx.fillStyle = PRODUCTS[S.product].cap === 'B' ? '#ecf0f1' : '#c0392b'; cx.fillRect(x - 4, y - 28, 8, 4); } }
+function draw(dt) {
+  var run = lineRunning(), prod = PRODUCTS[S.product];
+  belt = run ? 60 * (S.actual / 115) * Math.min(2.2, Math.sqrt(mult)) : 0;
+  tAnim += dt;
+  cx.clearRect(0, 0, W, H); cx.fillStyle = '#0f1c30'; cx.fillRect(0, 0, W, H);
+  // areas
+  area(20, 380, 150, 165, 'Packaging material store'); area(190, 400, 170, 145, 'Maintenance area'); area(520, 400, 150, 145, 'QC laboratory');
+  area(690, 330, 140, 215, 'Rejection area'); area(950, 40, 310, 270, 'Finished goods warehouse'); area(950, 330, 310, 215, 'Loading and dispatch');
+  // conveyor
+  cx.fillStyle = '#2c3e55'; cx.fillRect(X0 - 70, LY - 6, XP - X0 + 140, 14); cx.fillStyle = '#4a6283';
+  var off = (tAnim * belt) % 20; for (var x = X0 - 70 + (20 - off); x < XP + 70; x += 20) cx.fillRect(x, LY - 4, 2, 10);
+  cx.fillStyle = '#1c2b40'; for (x = X0 - 60; x < XP + 70; x += 60) cx.fillRect(x, LY + 8, 6, 30);
+  // reject conveyor
+  cx.strokeStyle = '#2c3e55'; cx.lineWidth = 10; cx.beginPath(); cx.moveTo(XD, LY + 4); cx.lineTo(760, 460); cx.stroke(); cx.lineWidth = 1;
+  // stations and lights (observable symptoms only)
+  var rr = rejectRate(), m = S.maint ? S.maint.station : '';
+  var lc = function (st, base) { if (m === st) return [B, true]; if (S.status === 'Changeover') return [A, true]; if (!run && S.status !== 'Shift ended') return [R, S.status === 'Starved']; return [base, false]; };
+  var l;
+  l = lc('feeder', S.actual < S.setpoint - 10 ? A : G); cx.fillStyle = '#22385a'; cx.fillRect(30, LY - 80, 100, 70); cx.fillStyle = '#cfe0f5'; cx.font = 'bold 12px sans-serif'; cx.textAlign = 'center'; cx.fillText('Bottle feeding', 80, LY - 88); light(118, LY - 52, l[0], l[1]);
+  for (var i = 0; i < 6; i++) bottle(48 + i * 13, LY - 18, 0, false, '#000', false);
+  l = lc('filler', rr > CFG.thr.reject[1] ? R : rr > CFG.thr.reject[0] ? A : G); station(XF, 150, 'Filling station (6 nozzles)', l[0], l[1]);
+  for (i = 0; i < 6; i++) { var nx = XF - 55 + i * 22, ny = LY - 60 + (run ? Math.abs(Math.sin(tAnim * 6 * Math.sqrt(mult) + i)) * 14 : 0); cx.fillStyle = '#8fa3bf'; cx.fillRect(nx - 3, LY - 80, 6, ny - (LY - 80)); cx.fillStyle = prod.col; cx.fillRect(nx - 2, ny, 4, 6); }
+  l = lc('capper', S.caps[prod.cap] < CFG.thr.caps[1] ? R : S.caps[prod.cap] < CFG.thr.caps[0] ? A : G); station(XC, 90, 'Capping', l[0], l[1]);
+  cx.save(); cx.translate(XC, LY - 55); cx.rotate(run ? tAnim * 5 : 0); cx.strokeStyle = '#cfe0f5'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-14, 0); cx.lineTo(14, 0); cx.moveTo(0, -14); cx.lineTo(0, 14); cx.stroke(); cx.restore(); cx.lineWidth = 1;
+  l = lc('inspection', rr > CFG.thr.reject[0] ? A : G); station(XI, 90, 'Auto inspection', l[0], l[1]);
+  if (run && Math.floor(tAnim * 4) % 2) { cx.fillStyle = 'rgba(231,76,60,0.6)'; cx.fillRect(XI - 1, LY - 40, 2, 34); }
+  l = lc('pack', G); station(XP, 120, 'Labelling and packing', l[0], l[1]);
+  // bottles on main line
+  if (run) { spawnAcc += belt * dt; while (spawnAcc >= 30) { spawnAcc -= 30; if (S.hidden.s1 === 'feeding' && S.pen.s1 > 0 && Math.random() < 0.35) continue; bottles.push({ x: X0 - 60, f: 0, cap: false, chk: false, rej: false, under: false }); } }
+  var rejP = Math.min(0.5, (rr / 100) * 4);
+  bottles.forEach(function (b) {
+    b.x += belt * dt;
+    if (!b.f && b.x > XF) { b.rej = Math.random() < rejP; b.under = b.rej && S.hidden.s2 !== 'sensor'; b.f = b.under ? 0.55 : 0.9; }
+    if (!b.cap && b.x > XC) b.cap = true;
+    if (!b.chk && b.x > XD) { b.chk = true; if (b.rej) { b.gone = true; rejBottles.push({ x: XD, y: LY, f: b.f }); } }
+    if (b.x > XP + 40) { b.gone = true; packed++; }
+  });
+  bottles = bottles.filter(function (b) { return !b.gone; });
+  bottles.forEach(function (b) { bottle(b.x, LY, b.f, b.cap, prod.col, false); });
+  rejBottles.forEach(function (b) { if (run) { b.x += (60 / 210) * belt * dt * 0.8; b.y += (210 / 210) * belt * dt * 0.8; } if (b.y > 455) b.gone = true; bottle(b.x, b.y, b.f, true, prod.col, true); });
+  rejBottles = rejBottles.filter(function (b) { return !b.gone; });
+  // reject bin
+  cx.fillStyle = '#5b2c2c'; cx.fillRect(730, 465, 70, 50); cx.fillStyle = '#f5b7b1'; cx.font = 'bold 12px sans-serif'; cx.textAlign = 'center'; cx.fillText(fmt(S.rej), 765, 495); cx.font = '10px sans-serif'; cx.fillText('rejected', 765, 508);
+  // packaging store bars
+  function bar(x, y, label, v, max, c) { cx.fillStyle = '#1b2a40'; cx.fillRect(x, y, 130, 14); cx.fillStyle = c; cx.fillRect(x, y, 130 * clamp(v / max, 0, 1), 14); cx.fillStyle = '#cfe0f5'; cx.font = '10px sans-serif'; cx.textAlign = 'left'; cx.fillText(label + ': ' + fmt(v), x, y - 3); }
+  var capCol = function (v) { return v < CFG.thr.caps[1] ? R : v < CFG.thr.caps[0] ? A : G; };
+  bar(30, 415, 'Caps type A', S.caps.A, Math.max(CFG.capsInit, S.caps.A), capCol(S.caps.A)); bar(30, 450, 'Caps type B', S.caps.B, Math.max(CFG.capsBInit, S.caps.B), capCol(S.caps.B));
+  var pend = S.deliveries.filter(function (d) { return !d.done; });
+  cx.fillStyle = '#8fa3bf'; cx.fillText(pend.length ? 'Next delivery: T+' + pend[0].at : 'No delivery pending', 30, 490);
+  if (S.deliveries.some(function (d) { return d.done && S.t - d.at < 6; })) { cx.fillStyle = '#3fa9f5'; cx.fillRect(30, 500, 60, 26); cx.fillRect(90, 508, 18, 18); cx.fillStyle = '#cfe0f5'; cx.fillText('Delivery', 36, 517); }
+  // maintenance bench
+  cx.fillStyle = '#3b4f6b'; cx.fillRect(200, 505, 150, 10); cx.fillStyle = '#8fa3bf'; cx.font = '10px sans-serif'; cx.fillText(S.maint ? 'Technicians at ' + S.maint.station : 'Technicians on standby', 200, 535);
+  // warehouse pallets
+  var pal = Math.floor(S.good / 1000);
+  for (i = 0; i < Math.min(pal, 40); i++) { var px = 965 + (i % 10) * 29, py = 290 - Math.floor(i / 10) * 30 - 30; cx.fillStyle = i % 2 ? '#a67c52' : '#b9895c'; cx.fillRect(px, py + 4, 24, 20); cx.fillStyle = '#5d4630'; cx.fillRect(px, py + 24, 24, 4); }
+  cx.fillStyle = '#cfe0f5'; cx.font = 'bold 13px sans-serif'; cx.textAlign = 'left'; cx.fillText(fmt(S.good) + ' good bottles (1 pallet = 1,000)', 960, 72);
+  cx.font = '11px sans-serif'; cx.fillStyle = '#8fa3bf'; cx.fillText('Orange ' + fmt(S.goodBy.ORANGE) + '  Mango ' + fmt(S.goodBy.MANGO) + '  Lemon ' + fmt(S.goodBy.LEMON), 960, 90);
+  // dispatch
+  S.orders.forEach(function (o, j) { var y = 370 + j * 46, f = fulfilled(o), done = f >= o.qty; cx.fillStyle = '#cfe0f5'; cx.font = '11px sans-serif'; cx.fillText('Order ' + o.id + ': ' + o.name, 965, y); cx.fillStyle = '#1b2a40'; cx.fillRect(965, y + 6, 200, 10); cx.fillStyle = done ? G : A; cx.fillRect(965, y + 6, 200 * Math.min(1, f / o.qty), 10); cx.fillStyle = done ? G : '#cfe0f5'; cx.fillText(done ? 'READY' : Math.round(f / o.qty * 100) + '%', 1172, y + 15); });
+  var tx = S.done ? 1180 + Math.min(200, (tAnim % 4) * 60) : 1150; cx.fillStyle = '#34495e'; cx.fillRect(tx, 480, 80, 40); cx.fillStyle = '#5d6d7e'; cx.fillRect(tx + 80, 492, 26, 28); cx.fillStyle = '#111'; cx.beginPath(); cx.arc(tx + 18, 522, 7, 0, 7); cx.arc(tx + 90, 522, 7, 0, 7); cx.fill();
+  // people
+  updPeople(dt); people.forEach(stick);
+  // banner
+  var st = S.status, bc = st === 'Running' ? G : st === 'Changeover' ? A : st === 'Shift ended' ? B : R;
+  cx.fillStyle = bc; cx.globalAlpha = 0.9; cx.fillRect(20, 12, 520, 28); cx.globalAlpha = 1; cx.fillStyle = '#0b1526'; cx.font = 'bold 14px sans-serif'; cx.textAlign = 'left';
+  var txt = st === 'Running' ? 'RUNNING  ' + fmt(S.actual) + ' bpm  ' + prod.name : st === 'Changeover' ? 'CHANGEOVER to ' + PRODUCTS[S.nextProduct].name + ' (' + S.changeoverLeft + ' min)' : st === 'Starved' ? 'STOPPED: no caps available' : st === 'Stopped' ? 'STOPPED: ' + S.stopReason : st.toUpperCase();
+  if (!started && !S.done) txt = 'READY: press Start';
+  cx.fillText(txt.slice(0, 64), 30, 31);
+  if (running === false && started && !S.done && !modalOpen) { cx.fillStyle = 'rgba(0,0,0,0.45)'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center'; cx.fillText('PAUSED', W / 2, H / 2); }
+}
+function loop(ts) {
+  var dt = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
+  if (running && !modalOpen && !S.done) { acc += dt * mult; var n = 0; while (acc >= 1 && !modalOpen && !S.done && n++ < 20) { step(); acc -= 1; } if (modalOpen) acc = 0; }
+  draw((running && !modalOpen) ? dt : 0);
+  if (ts - lastDash > 200) { lastDash = ts; updateDash(); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- report ---------- */
+function recs() {
+  var r = [], k = kpis(true), d = S.downBy;
+  if (S.compliance.status !== 'PASS') r.push('Reinforce mandatory procedures: compliance was ' + S.compliance.status + '. No production gain justifies bypassing safety, food safety or restart checks.');
+  if ((d['Minor stoppages'] || 0) + (d['Protective shutdown'] || 0) > 20) r.push('Minor stoppages and shutdowns cost ' + ((d['Minor stoppages'] || 0) + (d['Protective shutdown'] || 0)) + ' min. Act earlier on stoppage trends with planned, preventive interventions.');
+  if ((d['Material shortage'] || 0) > 0) r.push('The line was starved of caps for ' + d['Material shortage'] + ' min. Check cover against lead time as soon as a shortage is flagged.');
+  if ((d['Changeover'] || 0) > 60) r.push('Changeovers took ' + d['Changeover'] + ' min. Minimise the number of product switches and prepare changeovers in advance.');
+  if (k.qy < 99) r.push('Quality yield was ' + k.qy.toFixed(2) + '%. Diagnose rejection causes (filler or inspection) before adjusting the process.');
+  var inv = S.decisions.filter(function (x) { return x.k === 'investigate'; }).length;
+  if (inv === 0) r.push('No investigative decisions were taken. Gathering evidence first often prevents costly trial-and-error fixes.');
+  if (k.otif < 100) r.push('Not all orders were delivered in full. Negotiate revised commitments early when capacity is clearly short; partial delivery without agreement counts as a miss.');
+  if (!r.length) r.push('Strong shift. Discuss which decisions were driven by evidence and which by luck, and test a different seed to check robustness.');
+  return r;
+}
+function reportHTML() {
+  var k = kpis(S.done), sc = scores(k), ds = decisionScore(), c = S.costs, tc = sum(c);
+  var h = '<h1>End-of-Shift Report: Bottling Line Management Simulator</h1><p class="note">Inspired by the operating environment of Barkath Co-Ro Manufacturing Sdn Bhd (Sunquick). All figures, costs and probabilities are illustrative training assumptions, not actual Barkath operational data.</p>';
+  h += '<p>Mode: <b>' + (S.mode === 'ALL' ? 'Full shift, five interconnected scenarios' : SCN[S.mode].name) + '</b> | Seed: <b>' + S.seed + '</b> | Shift time: ' + S.t + ' of ' + CFG.shift + ' min' + (S.done ? '' : ' (in progress)') + '</p>';
+  h += '<div class="big"><div><span>Operational Performance Score</span><b>' + sc.op.toFixed(1) + ' / 100</b></div><div><span>Decision Effectiveness Score</span><b>' + ds.total.toFixed(0) + ' / 100</b></div><div class="' + (k.comp === 'PASS' ? 'g' : k.comp === 'WARNING' ? 'a' : 'r') + '"><span>Safety and Compliance</span><b>' + k.comp + '</b></div></div>';
+  if (k.comp === 'FAIL') h += '<p class="fail">Critical compliance failure: the shift is rated unacceptable regardless of the operational score.</p>';
+  h += '<h2>KPI results</h2><table><tr><th>KPI</th><th>Result</th><th>Normalised score</th><th>Weight</th></tr>';
+  [['Production Achievement', k.pa.toFixed(1) + '% (' + fmt(S.good) + ' of ' + fmt(S.target) + ')', 'pa'], ['Quality Yield', k.qy.toFixed(2) + '%', 'qy'], ['Equipment Availability', k.av.toFixed(1) + '% (' + S.opTime + ' of ' + Math.max(1, S.t) + ' min)', 'av'], ['Operating Cost', 'RM ' + k.cost.toFixed(3) + ' per good bottle', 'cost'], ['On-Time In-Full Delivery', k.otif.toFixed(0) + '%' + (k.otifProjected ? ' (projected)' : ''), 'otif']].forEach(function (r) { h += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + sc.n[r[2]].toFixed(0) + '</td><td>' + CFG.weights[r[2]] + '%</td></tr>'; });
+  h += '</table><h2>Production and downtime</h2><table><tr><td>Total bottles filled</td><td>' + fmt(S.filled) + '</td></tr><tr><td>Good bottles</td><td>' + fmt(S.good) + ' (Orange ' + fmt(S.goodBy.ORANGE) + ', Mango ' + fmt(S.goodBy.MANGO) + ', Lemon ' + fmt(S.goodBy.LEMON) + ')</td></tr><tr><td>Rejected bottles</td><td>' + fmt(S.rej) + '</td></tr><tr><td>Total downtime</td><td>' + S.downtime + ' min</td></tr>';
+  Object.keys(S.downBy).forEach(function (x) { h += '<tr><td>&nbsp;&nbsp;' + x + '</td><td>' + S.downBy[x] + ' min</td></tr>'; });
+  h += '<tr><td>Minor stoppages / protective shutdowns</td><td>' + S.stopCount + ' / ' + S.shutdowns + '</td></tr></table>';
+  h += '<h2>Financial impact</h2><table>'; Object.keys(c).forEach(function (x) { h += '<tr><td>' + x.charAt(0).toUpperCase() + x.slice(1) + '</td><td>RM ' + fmt(c[x]) + '</td></tr>'; }); h += '<tr><th>Total attributable cost</th><th>RM ' + fmt(tc) + '</th></tr></table><p class="note">Downtime has no separate cost line: its cost appears through labour, maintenance and overheads already counted, so it is not double-counted.</p>';
+  h += '<h2>Customer order fulfilment</h2><table><tr><th>Order</th><th>Required</th><th>Delivered (production + released stock)</th><th>Status</th></tr>'; S.orders.forEach(function (o) { var f = fulfilled(o); h += '<tr><td>' + esc(o.name) + (o.revised ? ' (revised commitment accepted)' : '') + '</td><td>' + fmt(o.qty) + '</td><td>' + fmt(f) + (o.fg ? ' incl. ' + fmt(o.fg) + ' stock' : '') + '</td><td>' + (f >= o.qty ? 'On time, in full' : 'Missed') + '</td></tr>'; }); h += '</table>';
+  h += '<h2>Decision history</h2><table><tr><th>Time</th><th>Situation</th><th>Decision</th><th>Quality of decision</th><th>Rationale</th></tr>'; S.decisions.forEach(function (x) { h += '<tr><td>T+' + x.t + '</td><td>' + esc(x.title) + '</td><td>' + x.key + '. ' + esc(x.label) + '</td><td>' + x.score + '</td><td>' + esc(x.note) + '</td></tr>'; }); h += '</table>';
+  h += '<h3>Decision effectiveness breakdown</h3><table>'; Object.keys(ds.dims).forEach(function (x) { h += '<tr><td>' + x + '</td><td>' + (ds.dims[x] == null ? 'Not assessed' : Math.round(ds.dims[x])) + '</td></tr>'; }); h += '</table><p class="note">Decision quality is judged on the information available at the time of each decision, not on the luck of the outcome.</p>';
+  h += '<h2>Significant events</h2><ul>' + S.events.map(function (e) { return '<li>T+' + e.t + ' [' + e.type + '] ' + esc(e.msg) + '</li>'; }).join('') + '</ul>';
+  if (S.compliance.issues.length) h += '<h2>Compliance issues</h2><ul>' + S.compliance.issues.map(function (e) { return '<li>T+' + e.t + ' ' + e.level + ': ' + esc(e.msg) + '</li>'; }).join('') + '</ul>';
+  h += '<h2>Recommended improvements and lessons learned</h2><ul>' + recs().map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  if (runsHistory.length > 1) { h += '<h2>Run comparison</h2><table><tr><th>When</th><th>Mode</th><th>Seed</th><th>Decisions</th><th>Good</th><th>Op score</th><th>Decision score</th><th>Compliance</th></tr>'; runsHistory.slice(-10).reverse().forEach(function (x) { h += '<tr><td>' + x.when + '</td><td>' + x.mode + '</td><td>' + x.seed + '</td><td>' + x.decs + '</td><td>' + fmt(x.good) + '</td><td>' + x.op + '</td><td>' + x.dec + '</td><td>' + x.comp + '</td></tr>'; }); h += '</table><p class="note">Rows with the same mode and seed faced identical starting conditions and random draws for each scenario, so differences reflect the decisions taken.</p>'; }
+  return h;
+}
+function saveRun() { var k = kpis(true); runsHistory.push({ when: new Date().toLocaleTimeString('en-GB'), mode: S.mode, seed: S.seed, decs: S.decisions.map(function (d) { return d.sid + d.key; }).join(' '), good: S.good, op: scores(k).op.toFixed(1), dec: decisionScore().total.toFixed(0), comp: k.comp }); runsHistory = runsHistory.slice(-30); try { localStorage.setItem('blms_runs', JSON.stringify(runsHistory)); } catch (e) { } }
+var RCSS = 'body{font-family:Segoe UI,Arial,sans-serif;color:#1c2833;max-width:1000px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #ccd6e0;padding:5px 8px;text-align:left;font-size:13px}th{background:#eaf0f6}.big{display:flex;gap:12px;flex-wrap:wrap}.big div{flex:1;min-width:180px;border:1px solid #ccd6e0;border-radius:8px;padding:10px}.big span{display:block;font-size:12px;color:#566}.big b{font-size:24px}.g b{color:#1e8449}.a b{color:#b9770e}.r b{color:#c0392b}.note{font-size:12px;color:#5d6d7e}.fail{color:#c0392b;font-weight:bold}';
+function showReport() {
+  showModal('<div class="rep">' + reportHTML() + '</div><div class="row"><button class="pri" id="dl">Download report (.html)</button><button id="pr">Print / save as PDF</button><button id="rp">Replay same seed</button><button id="cl">Close</button></div>', false);
+  $('dl').onclick = function () { var blob = new Blob(['<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>End-of-Shift Report</title><style>' + RCSS + '</style></head><body>' + reportHTML() + '</body></html>'], { type: 'text/html' }); var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'end-of-shift-report-seed' + S.seed + '.html'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('pr').onclick = function () { var w = window.open(''); if (w) { w.document.write('<html><head><title>Report</title><style>' + RCSS + '</style></head><body>' + reportHTML() + '</body></html>'); w.document.close(); w.print(); } };
+  $('rp').onclick = function () { reset(true); start(); };
+  $('cl').onclick = hideModal;
+}
+function fit() { var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.width * H / W * dpr; cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); }
+window.addEventListener('load', function () { cv = $('cv'); cx = cv.getContext('2d'); initPeople(); bind(); reset(false); fit(); window.addEventListener('resize', fit); requestAnimationFrame(loop); });
+
+</script></body></html>
