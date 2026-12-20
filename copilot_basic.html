@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barkath Co-Ro Manufacturing — Microsoft Copilot Basic Participant Workbook</title>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       DESIGN SYSTEM & CSS CUSTOM PROPERTIES
+       ========================================= */
+    :root {
+      --bg-page: #F7F6F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8F9FB;
+      --navy: #0F2942;
+      --navy-light: #1A3C5E;
+      --navy-tint: #EEF2F6;
+      --orange: #E8631A;
+      --orange-hover: #CF5412;
+      --orange-tint: #FFF3EB;
+      --orange-border: #F8C9AC;
+      --teal: #0D7A6D;
+      --teal-tint: #EAF6F4;
+      --teal-border: #A8DBD4;
+      --text-main: #182736;
+      --text-muted: #4B5B6B;
+      --text-light: #6B7B8C;
+      --border: #E3E1DA;
+      --border-strong: #CCC9BE;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 41, 66, 0.07);
+      --header-height: 68px;
+      --sidebar-width: 264px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 24px);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================
+       STICKY TOP HEADER
+       ========================================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      min-height: var(--header-height);
+      border-bottom: 3px solid var(--orange);
+      box-shadow: 0 2px 10px rgba(15, 41, 66, 0.16);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--orange);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(232, 99, 26, 0.28);
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.76);
+      font-weight: 500;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .personalizer-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 4px 10px 4px 12px;
+    }
+
+    .personalizer-pill label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+    }
+
+    .personalizer-pill input {
+      background: #FFFFFF;
+      color: var(--navy);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      width: 132px;
+      outline: none;
+    }
+
+    .personalizer-pill input::placeholder {
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(13, 122, 109, 0.28);
+      border: 1px solid rgba(168, 219, 212, 0.45);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .btn-header {
+      background-color: var(--orange);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-header:hover {
+      background-color: var(--orange-hover);
+    }
+
+    /* =========================================
+       MOBILE HORIZONTAL TOC BAR
+       ========================================= */
+    .mobile-toc {
+      display: none;
+      position: sticky;
+      top: var(--header-height);
+      z-index: 90;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      gap: 6px;
+    }
+
+    .mobile-toc a {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      transition: all 0.15s ease;
+    }
+
+    .mobile-toc a.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* =========================================
+       MAIN SHELL LAYOUT (SIDEBAR + CONTENT)
+       ========================================= */
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      gap: 28px;
+      padding: 24px 20px 64px;
+      align-items: start;
+    }
+
+    /* Desktop Sticky Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + 20px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      line-height: 1.3;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-page);
+      color: var(--navy);
+    }
+
+    .nav-link.active {
+      background: var(--orange-tint);
+      color: var(--orange-hover);
+      font-weight: 700;
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy-tint);
+      color: var(--navy);
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-link.active .nav-num {
+      background: var(--orange);
+      color: #FFFFFF;
+    }
+
+    .sidebar-footer {
+      margin-top: 14px;
+      padding: 10px 10px 2px;
+      border-top: 1px solid var(--border);
+      font-size: 0.73rem;
+      color: var(--text-light);
+      line-height: 1.4;
+    }
+
+    /* =========================================
+       MAIN CONTENT & MODULE SECTIONS
+       ========================================= */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .hero-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--navy);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--orange-tint);
+      color: var(--orange-hover);
+      border: 1px solid var(--orange-border);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero-banner p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 78ch;
+    }
+
+    .hero-meta {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span strong {
+      color: var(--navy);
+    }
+
+    .module-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .module-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--bg-page);
+      flex-wrap: wrap;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    .module-header h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+    }
+
+    .module-lead {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge-core {
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-teal {
+      background: var(--teal-tint);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* =========================================
+       GRIDS & RULE CARDS
+       ========================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .info-card.teal-accent {
+      border-top: 3px solid var(--teal);
+      background: var(--teal-tint);
+      border-color: var(--teal-border);
+    }
+
+    .info-card.navy-accent {
+      border-top: 3px solid var(--navy);
+    }
+
+    .info-card.orange-accent {
+      border-top: 3px solid var(--orange);
+      background: var(--orange-tint);
+      border-color: var(--orange-border);
+    }
+
+    .info-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .callout {
+      border-left: 4px solid var(--orange);
+      background: var(--orange-tint);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: #6B3110;
+      margin-top: 14px;
+    }
+
+    .callout.teal {
+      border-left-color: var(--teal);
+      background: var(--teal-tint);
+      color: #0B4D45;
+    }
+
+    .callout strong {
+      color: inherit;
+    }
+
+    /* =========================================
+       CHECKLISTS
+       ========================================= */
+    .checklist {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .checklist-head {
+      background: var(--navy-tint);
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+      font-size: 0.86rem;
+    }
+
+    .check-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item.checked span {
+      color: var(--text-light);
+      text-decoration: line-through;
+    }
+
+    /* =========================================
+       REUSABLE PROMPT CARD COMPONENT
+       ========================================= */
+    .prompt-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      overflow: hidden;
+      margin-top: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prompt-card.accent-orange {
+      border-left-color: var(--orange);
+    }
+
+    .prompt-card.accent-teal {
+      border-left-color: var(--teal);
+    }
+
+    .prompt-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .prompt-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .cat-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--navy-tint);
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .cat-badge.orange {
+      background: var(--orange-tint);
+      color: var(--orange-hover);
+      border: 1px solid var(--orange-border);
+    }
+
+    .cat-badge.teal {
+      background: var(--teal-tint);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    .prompt-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .count-chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-light);
+      background: var(--bg-page);
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-select {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-select:hover {
+      background: var(--bg-page);
+      color: var(--navy);
+    }
+
+    .btn-copy {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-copy.copied {
+      background: var(--teal);
+    }
+
+    .prompt-body {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.58;
+      color: #1A2B3C;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      cursor: text;
+    }
+
+    /* =========================================
+       G-C-E-S BUILDER & PRESETS
+       ========================================= */
+    .gces-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .gces-g { background: var(--navy); }
+    .gces-c { background: var(--orange); }
+    .gces-e { background: var(--teal); }
+    .gces-s { background: #4B5B6B; }
+
+    .weak-box {
+      border: 1px dashed var(--border-strong);
+      background: #FAFAFA;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .builder-panel {
+      margin-top: 16px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn-preset {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset:hover {
+      border-color: var(--orange);
+      background: var(--orange-tint);
+      color: var(--orange-hover);
+    }
+
+    .builder-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .field-group input,
+    .field-group textarea,
+    .field-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      color: var(--text-main);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus,
+    .field-group select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 2px rgba(232, 99, 26, 0.15);
+    }
+
+    /* =========================================
+       TABS SYSTEM
+       ========================================= */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.view-all-btn {
+      margin-left: auto;
+      background: var(--orange-tint);
+      border-color: var(--orange-border);
+      color: var(--orange-hover);
+    }
+
+    .tab-btn.view-all-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .view-all-mode .tab-panel {
+      display: block;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .view-all-mode .tab-panel:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* =========================================
+       MINI META COPY ROW (AGENT NAME / DESC)
+       ========================================= */
+    .agent-meta-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mini-copy-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-copy-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      display: block;
+    }
+
+    .mini-copy-value {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .why-note {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--navy-tint);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--navy);
+    }
+
+    .toggle-pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 6px;
+    }
+
+    /* =========================================
+       ACTION PLAN TABLE & FORM
+       ========================================= */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table.plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.83rem;
+    }
+
+    table.plan-table th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    table.plan-table td {
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: top;
+      background: #FFFFFF;
+    }
+
+    table.plan-table input,
+    table.plan-table select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .plan-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--navy);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-page);
+    }
+
+    /* =========================================
+       FAQ ACCORDION
+       ========================================= */
+    .accordion {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: var(--bg-page);
+      border: none;
+      padding: 12px 16px;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .accordion-trigger:hover {
+      background: var(--navy-tint);
+    }
+
+    .accordion-icon {
+      font-weight: 800;
+      color: var(--orange);
+      transition: transform 0.2s ease;
+    }
+
+    .accordion-item.open .accordion-icon {
+      transform: rotate(45deg);
+    }
+
+    .accordion-content {
+      display: none;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .accordion-item.open .accordion-content {
+      display: block;
+    }
+
+    /* =========================================
+       TOAST NOTIFICATION
+       ========================================= */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 999;
+      background: var(--teal);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINTS
+       ========================================= */
+    @media (max-width: 1024px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 16px 14px 48px;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mobile-toc {
+        display: flex;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .grid-3, .grid-2, .builder-inputs, .agent-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .module-section, .hero-banner {
+        padding: 18px 16px;
+      }
+      .top-header {
+        padding: 10px 14px;
+      }
+      .personalizer-pill input {
+        width: 104px;
+      }
+    }
+
+    /* =========================================
+       PRINT STYLES (@media print)
+       ========================================= */
+    @media print {
+      * {
+        box-shadow: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 9.5pt;
+      }
+      .top-header,
+      .sidebar,
+      .mobile-toc,
+      .btn-copy,
+      .btn-select,
+      .btn-preset,
+      .btn-header,
+      .btn-secondary,
+      .tabs-bar,
+      .toggle-pill-row,
+      .toast,
+      .plan-actions {
+        display: none !important;
+      }
+      .app-shell {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .hero-banner,
+      .module-section {
+        border: 1px solid #D1D5DB !important;
+        border-radius: 6px !important;
+        padding: 14px 16px !important;
+        margin-bottom: 14px !important;
+        page-break-inside: auto;
+      }
+      .prompt-card,
+      .info-card,
+      .accordion-item,
+      .check-item,
+      tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      /* Force ALL tabs & accordions open when printing */
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 14px !important;
+        padding-bottom: 10px !important;
+        border-bottom: 1px dashed #CBD5E1 !important;
+      }
+      .tab-panel:last-child {
+        border-bottom: none !important;
+      }
+      .accordion-content {
+        display: block !important;
+      }
+      .accordion-icon {
+        display: none !important;
+      }
+      .prompt-body {
+        background: #F8FAFC !important;
+        font-size: 8.2pt !important;
+        line-height: 1.45 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY TOP HEADER -->
+  <header class="top-header">
+    <div class="header-brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div>
+        <div class="brand-badge">BARKATH CO-RO MFG · COPILOT BASIC WORKBOOK</div>
+        <div class="brand-sub">Sunquick FMCG Workshop · Chat &amp; Outlook (Zero Sales Talk)</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="personalizer-pill" title="Replaces [Your Name] across all Style Agent sign-offs">
+        <label for="globalNameInput">Sign-off:</label>
+        <input type="text" id="globalNameInput" placeholder="[Your Name]" aria-label="Your Name for Style Agent sign-offs">
+      </div>
+      <div class="progress-pill" id="progressPill">0 / 5 Ready</div>
+      <button type="button" class="btn-header" id="printBtn" aria-label="Print or Save as PDF">
+        🖨 Print / Save PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE HORIZONTAL TOC BAR -->
+  <nav class="mobile-toc" id="mobileToc" aria-label="Module Navigation">
+    <a href="#mod-1" class="active">1. Rules</a>
+    <a href="#mod-2">2. G-C-E-S</a>
+    <a href="#mod-3">3. Email Triage</a>
+    <a href="#mod-4">4. Interview Me</a>
+    <a href="#mod-5">5. 4 Style Agents</a>
+    <a href="#mod-6">6. Same Facts Demo</a>
+    <a href="#mod-7">7. Upload Lab</a>
+    <a href="#mod-8">8. 30-Day Plan</a>
+  </nav>
+
+  <!-- MAIN SHELL -->
+  <div class="app-shell">
+    <!-- DESKTOP STICKY SIDEBAR -->
+    <aside class="sidebar" aria-label="Workbook Modules">
+      <div class="sidebar-title">Workshop Modules</div>
+      <ul class="nav-list" id="sidebarNav">
+        <li><a href="#mod-1" class="nav-link active"><span class="nav-num">1</span>Welcome &amp; Rules of the Game</a></li>
+        <li><a href="#mod-2" class="nav-link"><span class="nav-num">2</span>G-C-E-S Structured Prompting</a></li>
+        <li><a href="#mod-3" class="nav-link"><span class="nav-num">3</span>Outlook &amp; Email Triage</a></li>
+        <li><a href="#mod-4" class="nav-link"><span class="nav-num">4</span>Build Your Voice: Interview Me</a></li>
+        <li><a href="#mod-5" class="nav-link"><span class="nav-num">5</span>4 Barkath Co-Ro Style Agents</a></li>
+        <li><a href="#mod-6" class="nav-link"><span class="nav-num">6</span>Live Demo: Same Facts, 3 Agents</a></li>
+        <li><a href="#mod-7" class="nav-link"><span class="nav-num">7</span>Bonus: Upload &amp; Edge Lab</a></li>
+        <li><a href="#mod-8" class="nav-link"><span class="nav-num">8</span>30-Day Action Plan &amp; FAQ</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <strong>Tip:</strong> Fill in your name at the top-right to personalize all Style Agent sign-offs before copying. Everything saves locally in your browser.
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+
+      <!-- HERO BANNER -->
+      <section class="hero-banner">
+        <span class="hero-kicker">Hands-On Participant Workbook · Butterworth, Penang</span>
+        <h1>Barkath Co-Ro Manufacturing — Microsoft Copilot Basic Participant Workbook</h1>
+        <p>Practical, copy-paste-ready prompts, voice customization guides, and everyday FMCG beverage manufacturing workflows (Sunquick fruit concentrates &amp; RTD beverages) designed exclusively for <strong>Microsoft Copilot Basic (Chat &amp; Outlook)</strong>—zero paid license sales pitch.</p>
+        <div class="hero-meta">
+          <span><strong>License Scope:</strong> Copilot Chat (Basic) &amp; Outlook</span>
+          <span><strong>Plant / JV Context:</strong> Butterworth, Penang · Barkath Co-Ro A/S JV</span>
+          <span><strong>Data Rule:</strong> Use work sign-in &amp; anonymized data only</span>
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 1: WELCOME & RULES OF THE GAME
+           ===================================== -->
+      <section class="module-section" id="mod-1">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 01</span>
+            <h2>Welcome &amp; Rules of the Game</h2>
+            <p class="module-lead">Start safe, understand how Basic actually works, and normalize fair-use limits from day one.</p>
+          </div>
+          <span class="badge-teal">🛡️ Enterprise Data Protection</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="info-card teal-accent">
+            <h3>1. Enterprise Data Protection</h3>
+            <p>Sign in at <strong>copilot.cloud.microsoft</strong> with your company Microsoft 365 account (not personal ChatGPT, Claude, or Gemini). Prompts and uploaded files stay under your company contract and are not used to train public models.</p>
+          </div>
+          <div class="info-card navy-accent">
+            <h3>2. “Show vs. Search” Mental Model</h3>
+            <p>Basic Copilot Chat knows what you <em>show</em> it—uploaded files, pasted text, active Edge webpage/PDF, and your Outlook inbox/calendar. It does not automatically roam SharePoint folders or pull Teams meeting transcripts.</p>
+          </div>
+          <div class="info-card orange-accent">
+            <h3>3. Fair Use &amp; Cool-Downs</h3>
+            <p>Microsoft applies unpublished fair-use limits on certain Copilot Chat features (e.g., image generation and expanded chat). If a temporary cooldown message appears, it is not broken—simply resume later.</p>
+          </div>
+        </div>
+
+        <div class="checklist" id="readinessChecklist">
+          <div class="checklist-head">
+            <span>Interactive Pre-Workshop Readiness Checklist</span>
+            <span id="checklistCount">0 of 5 checked</span>
+          </div>
+          <label class="check-item">
+            <input type="checkbox" data-check="ready-1">
+            <span>Signed into work account at <strong>copilot.cloud.microsoft</strong></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ready-2">
+            <span>Checked label under profile name (<em>Copilot Chat Basic</em> vs. <em>Microsoft 365 Copilot Basic</em> — the latter also unlocks basic chat panes in Word/Excel/PowerPoint/OneNote)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ready-3">
+            <span>Confirmed Copilot icon appears inside <strong>Outlook</strong></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ready-4">
+            <span>Confirmed Copilot icon appears in the <strong>Microsoft Edge</strong> top-right sidebar</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ready-5">
+            <span>Reminder: Never paste live concentrate formulations, real supplier unit costs, unapproved pricing, or confidential batch records into permanent instructions</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 2: G-C-E-S STRUCTURED PROMPTING
+           ===================================== -->
+      <section class="module-section" id="mod-2">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 02</span>
+            <h2>G-C-E-S Structured Prompting</h2>
+            <p class="module-lead">Four short ingredients turn vague, robotic AI replies into sharp, ready-to-send work outputs.</p>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="info-card">
+            <div class="gces-badge gces-g">G</div>
+            <h3>Goal</h3>
+            <p>Exact task &amp; action verb (draft, summarize, compare, extract, flag, translate).</p>
+          </div>
+          <div class="info-card">
+            <div class="gces-badge gces-c">C</div>
+            <h3>Context</h3>
+            <p>Your role, audience, and why it matters right now (e.g., festive-season ramp-up, JV partner review, distributor escalation).</p>
+          </div>
+          <div class="info-card">
+            <div class="gces-badge gces-e">E</div>
+            <h3>Expectations</h3>
+            <p>Tone, word count, format (table, numbered steps, bullets), sign-off, and what to avoid.</p>
+          </div>
+          <div class="info-card">
+            <div class="gces-badge gces-s">S</div>
+            <h3>Source</h3>
+            <p>What Copilot must ground its answer in (attached PDF/CSV, Outlook emails from the last 7 days, pasted notes, plus “do not invent missing facts”).</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 16px; align-items: stretch;">
+          <div class="weak-box">
+            <span class="cat-badge" style="background:#FEE2E2; color:#991B1B;">Weak Prompt</span>
+            <h3 style="margin: 8px 0 6px; font-size: 0.94rem; color: #7F1D1D;">Vague — produces generic filler</h3>
+            <p style="font-family: var(--font-mono); font-size: 0.84rem; color: var(--text-muted); background:#FFFFFF; padding: 12px; border:1px solid var(--border); border-radius:6px;">"Write an email about the label delay."</p>
+            <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 10px;">Missing: who the email is for, which line is affected, what stays unaffected, word count, and tone.</p>
+          </div>
+          <div>
+            <div class="prompt-card accent-orange" style="margin-top: 0; height: 100%;">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge orange">Structured (G-C-E-S)</span>
+                  <span class="prompt-title">Bottling Line 2 Label Delay Update</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body">Goal: Draft a clear status email to sales ops about a temporary bottling line label delay.
+Context: Bottling Line 2 paused 3.5 hours today due to a labeler sensor issue on the festive shrink-sleeve run for Sunquick Orange. Dispatch planning needs clarity right away.
+Expectations: Under 120 words, calm and direct tone, lead with the current status in line 1, note clearly that packed finished goods passed QA and Halal controls are unaffected, and avoid buzzwords or filler openers.
+Source: Use only the facts above. Do not invent recovery ETAs—mark anything unconfirmed as "TBD — pending vendor technician check".</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE G-C-E-S PROMPT BUILDER -->
+        <div class="builder-panel">
+          <div class="preset-row">
+            <strong style="font-size:0.8rem; color:var(--navy);">Try a Barkath Co-Ro Preset:</strong>
+            <button type="button" class="btn-preset" data-preset="qa">QA Handover Check</button>
+            <button type="button" class="btn-preset" data-preset="quote">Supplier Quote Compare</button>
+            <button type="button" class="btn-preset" data-preset="buyer">Festive Buyer Follow-Up</button>
+            <button type="button" class="btn-select" id="clearBuilderBtn" style="margin-left:auto;">Clear Builder</button>
+          </div>
+          <div class="builder-inputs">
+            <div class="field-group">
+              <label for="buildG">G — Goal</label>
+              <textarea id="buildG" rows="2" placeholder="What exact task and action verb?"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="buildC">C — Context</label>
+              <textarea id="buildC" rows="2" placeholder="Role, audience, and why it matters right now..."></textarea>
+            </div>
+            <div class="field-group">
+              <label for="buildE">E — Expectations</label>
+              <textarea id="buildE" rows="2" placeholder="Tone, length, format, and what to avoid..."></textarea>
+            </div>
+            <div class="field-group">
+              <label for="buildS">S — Source &amp; Guardrails</label>
+              <textarea id="buildS" rows="2" placeholder="Files/emails/notes to use, plus do-not-invent rules..."></textarea>
+            </div>
+          </div>
+
+          <div class="prompt-card accent-teal">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">Live Builder Output</span>
+                <span class="prompt-title">Assembled G-C-E-S Prompt</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip" id="builderCountChip">0 words</span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy" id="copyBuilderBtn">Copy Assembled Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body" id="builderPreview">Click one of the Barkath Co-Ro presets above or fill in G, C, E, and S to assemble your custom prompt.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 3: OUTLOOK & EMAIL TRIAGE
+           ===================================== -->
+      <section class="module-section" id="mod-3">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 03</span>
+            <h2>Outlook &amp; Common Email Triage</h2>
+            <p class="module-lead">The fastest everyday win in Copilot Basic—turn an overflowing inbox into clear priorities in minutes.</p>
+          </div>
+          <span class="badge-core">★ Core Daily Win</span>
+        </div>
+
+        <div class="tabs-bar" data-tab-group="triage">
+          <button type="button" class="tab-btn active" data-tab="triage-a">Variant A — Morning Inbox Triage (5-Min Scan)</button>
+          <button type="button" class="tab-btn" data-tab="triage-b">Variant B — End-of-Day “Zero Missed Promises” Sweep</button>
+        </div>
+
+        <div class="tab-panel active" id="triage-a" data-group="triage">
+          <div class="prompt-card accent-orange">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge orange">EMAIL TRIAGE</span>
+                <span class="prompt-title">Morning Inbox Triage (5-Minute Scan)</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip"></span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy">Copy Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Goal: Triage my unread and important emails from the last 24 hours (or since yesterday at 5:00 pm) so I know what needs my attention first.
+
+Context: I work in FMCG beverage manufacturing (planning, ops, sales, QA, or support). Flag any food-safety, QA/Halal, line stoppage, shipment delay, distributor escalation, or pending sign-off right at the top.
+
+Expectations:
+1. Sort every relevant email into 4 buckets:
+   - Bucket 1 — Urgent / Action Required Today
+   - Bucket 2 — Needs Reply This Week
+   - Bucket 3 — FYI / Read Later
+   - Bucket 4 — Low Priority / Automated / CC Only
+2. Present Buckets 1–3 as a compact Markdown table with columns: Bucket | Sender &amp; Subject | 1-Line Summary | Suggested Action | Deadline.
+3. For Bucket 4, just give a brief bullet count (do not list every newsletter).
+4. Below the table, draft short 2-line suggested replies for the top 3 Urgent items so I can review and edit before sending.
+
+Source &amp; Guardrails:
+Only use emails actually retrieved from my inbox. Do not send any emails, and do not guess missing dates, commitments, or policies—mark them "TBD".</pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="triage-b" data-group="triage">
+          <div class="prompt-card accent-orange">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge orange">EMAIL TRIAGE</span>
+                <span class="prompt-title">End-of-Day “Zero Missed Promises” Sweep</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip"></span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy">Copy Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Review my inbox and sent emails from the past 48 hours.
+List:
+1. Any direct questions sent to me that I have not answered yet.
+2. Any promises or follow-ups I committed to send today or tomorrow (quote the deadline).
+3. Threads waiting on someone else's approval or reply for more than 24 hours.
+
+Format as 3 short bulleted lists showing Sender, Subject, and 1-line next step. Do not invent dates or commitments—mark unknowns as TBD.</pre>
+          </div>
+        </div>
+
+        <h3 style="margin: 20px 0 8px; font-size: 1rem; color: var(--navy);">7 Quick-Hit Outlook Copilot Prompts</h3>
+        <div class="grid-2">
+          <div class="prompt-card" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">1. Catch-Up</span>
+                <span class="prompt-title">Project / Thread Catch-Up</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Summarize my emails from the last 7 days related to [Project / Client / SKU, e.g., Sunquick festive run]. List key decisions made, open questions, and any action items assigned to me with due dates.</pre>
+          </div>
+
+          <div class="prompt-card" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">2. Escalations</span>
+                <span class="prompt-title">Weekly Escalation Update</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Draft a concise email update summarizing the customer escalations or delivery issues from this week based on my inbox. Group by customer, note current status, and flag anything still pending my reply.</pre>
+          </div>
+
+          <div class="prompt-card" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">3. Priority</span>
+                <span class="prompt-title">Priority Sender Flag</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Flag all unread emails from my manager [or insert Name] from the past 5 working days and list clearly what each one asks me to do.</pre>
+          </div>
+
+          <div class="prompt-card" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">4. Actions</span>
+                <span class="prompt-title">Thread-to-Action Table</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Extract all commitments, owners, and due dates from this email thread into a 3-column table. Highlight any item that is missing a clear owner or deadline.</pre>
+          </div>
+
+          <div class="prompt-card" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">5. Calendar</span>
+                <span class="prompt-title">Next 1:1 Prep</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">When is my next 1:1 meeting with [Name], and summarize the last 3 emails we exchanged so I can walk in prepared.</pre>
+          </div>
+
+          <div class="prompt-card" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">6. OOO</span>
+                <span class="prompt-title">Out-of-Office Auto-Reply</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Set up an automatic reply from [Start Date] to [End Date]. Explain briefly that I am away from email, direct urgent production or order enquiries to [Backup Name / Team Email], and keep the message under 60 words.</pre>
+          </div>
+
+          <div class="prompt-card" style="margin-top:0; grid-column: 1 / -1;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">7. Polish</span>
+                <span class="prompt-title">Quick Draft Polish (paste draft below prompt)</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Rewrite the draft below to be calmer, clearer, and under 120 words. Lead with the main point, keep every number and date unchanged, and remove filler openers.</pre>
+          </div>
+        </div>
+
+        <div class="callout teal">
+          <strong>Helpful Tip:</strong> Basic Outlook Copilot handles a bounded slice of email, calendar, and meeting context. Always review drafted replies and verify recipient names, batch numbers, and dates before hitting Send.
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 4: INTERVIEW ME & SOUND LIKE ME
+           ===================================== -->
+      <section class="module-section" id="mod-4">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 04</span>
+            <h2>Build Your Voice — “Interview Me” &amp; “Sound Like Me”</h2>
+            <p class="module-lead">Most people say “Copilot sounds generic” simply because they haven’t taught it <em>how</em> they write. Pick Track A or Track B below.</p>
+          </div>
+        </div>
+
+        <div class="tabs-bar" data-tab-group="voice">
+          <button type="button" class="tab-btn active" data-tab="voice-1">Track A: “Interview Me” (6-Round Coach)</button>
+          <button type="button" class="tab-btn" data-tab="voice-2">Track A: Fast 1-Shot Questionnaire</button>
+          <button type="button" class="tab-btn" data-tab="voice-3">Track B: “Sound Like Me” (Paste Samples)</button>
+          <button type="button" class="tab-btn" data-tab="voice-4">Where to Paste + Stress Test</button>
+        </div>
+
+        <!-- TAB 1: INTERVIEW ME -->
+        <div class="tab-panel active" id="voice-1" data-group="voice">
+          <div class="prompt-card accent-orange">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge orange">INTERVIEW PROMPT</span>
+                <span class="prompt-title">“Interview Me” Style Discovery Coach (6 Rounds)</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip"></span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy">Copy Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Act as an executive communications coach. I want you to interview me to discover my natural communication style and turn it into clean, reusable Custom Instructions for Microsoft Copilot.
+
+Rules for this interview:
+- Ask ONLY 1–2 short, concrete questions at a time, then STOP and wait for my answer before asking the next round.
+- Keep it practical and fast (about 6 short rounds total). Use quick A/B choices where helpful so it is easy to answer.
+- Never ask me to share confidential company data, customer names, formulas, supplier prices, or live batch records. Focus strictly on HOW I communicate, not WHAT is confidential.
+
+Cover these 6 areas across the interview:
+1. Role &amp; Audiences: My role/department and the main groups I message (e.g., floor/ops teams, senior management, JV partners, buyers, distributors, customers).
+2. Tone &amp; Energy: Where I sit on calm vs. upbeat, direct vs. diplomatic, and formal vs. conversational (plus whether I need a different tone for internal vs. external emails).
+3. Structure &amp; Length: Preferred opener style (lead with the ask / BLUF vs. brief context first), typical word count comfort zone, and bullets vs. short paragraphs vs. tables.
+4. Habits &amp; Pet Peeves: My usual greeting/sign-off and 5–8 words, phrases, or AI habits I hate (e.g., "I hope this email finds you well", buzzwords, emojis, excessive exclamation marks).
+5. High-Stakes Messages: How I prefer to handle delays, chasing late inputs, pushback, or frustrated escalations.
+6. Accuracy &amp; Guardrails: What Copilot must NEVER guess or invent in my role (e.g., QA/Halal status, policies, ETAs, pricing, root causes) and what placeholder label to insert instead.
+
+When all 6 rounds are done (or whenever I type "generate now"), output three clean, copy-pasteable sections:
+1. **Universal Custom Instructions** (under 150 words — safe to paste into global settings).
+2. **Audience-Specific Add-On** (only if my internal vs. external tone differs significantly, so I can put that in a separate private agent).
+3. **One Quick Stress-Test Prompt** tailored to my role so I can immediately test the before vs. after difference.
+
+Start now with Round 1 only.</pre>
+          </div>
+        </div>
+
+        <!-- TAB 2: FAST 1-SHOT -->
+        <div class="tab-panel" id="voice-2" data-group="voice">
+          <div class="prompt-card accent-orange">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge orange">INTERVIEW PROMPT</span>
+                <span class="prompt-title">Fast 1-Shot Questionnaire</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip"></span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy">Copy Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Turn my answers below into clean, copy-pasteable Custom Instructions for Microsoft Copilot (under 150 words) plus a separate note if I should split internal vs. external audiences into two agents.
+
+Keep it strictly about HOW I communicate. Do not add corporate fluff, buzzwords, or rules I didn't ask for.
+
+My answers:
+1. Role &amp; main audiences: [e.g., Logistics exec emailing warehouse team, transporters, and distributors]
+2. Tone (3 adjectives): [e.g., Calm, direct, respectful]
+3. Structure &amp; length preference: [e.g., Lead with the ask in first 2 lines, under 140 words, bullets for action items]
+4. Phrases/habits to avoid: [e.g., "I hope this email finds you well", buzzwords, emojis, exclamation marks]
+5. Usual sign-off: [e.g., "Thanks, [Name]"]
+6. Never guess or invent (guardrails): [e.g., Delivery ETAs, Halal/QA clearance, credit notes, root causes — insert [Confirm first]]
+
+Output only:
+- A clean copy-paste Instructions block
+- One realistic stress-test prompt for my role</pre>
+          </div>
+        </div>
+
+        <!-- TAB 3: SOUND LIKE ME -->
+        <div class="tab-panel" id="voice-3" data-group="voice">
+          <div class="prompt-card accent-teal">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">VOICE AUDIT</span>
+                <span class="prompt-title">“Sound Like Me” Reverse-Engineering Prompt</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip"></span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy">Copy Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Analyze the writing style of the 2–3 anonymized samples below. Extract a concise, reusable Communication Style Guide covering: sentence length, directness, warmth vs. formality, preferred formatting (bullets vs. short paragraphs), greeting/sign-off habits, and 5 phrases or habits I clearly avoid. Output it as short, copy-pasteable rules under 150 words.
+
+[Paste 2–3 anonymized emails or messages here — remove all client names, prices, and confidential numbers first]</pre>
+          </div>
+        </div>
+
+        <!-- TAB 4: WHERE TO PASTE -->
+        <div class="tab-panel" id="voice-4" data-group="voice">
+          <div class="grid-3">
+            <div class="info-card navy-accent">
+              <h3>1. Global Custom Instructions</h3>
+              <p>Best for universal rules that apply across all chats. Availability depends on Microsoft rollout &amp; your IT admin policy—check Copilot settings first.</p>
+            </div>
+            <div class="info-card orange-accent">
+              <h3>2. Private Style Agent</h3>
+              <p>Best for hat-switching (e.g., internal team vs. external buyer tone). <strong>Keep PRIVATE</strong>—do not publish personal style agents to the org directory.</p>
+            </div>
+            <div class="info-card teal-accent">
+              <h3>3. Pinned Copilot Page / Style Card</h3>
+              <p>Zero-admin-dependency fallback. Works anywhere OneDrive/SharePoint storage is active—or save a local doc for 2-second drag-and-drop.</p>
+            </div>
+          </div>
+
+          <div class="prompt-card" style="margin-top: 14px;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge">TEST PROMPT</span>
+                <span class="prompt-title">Before vs. After Stress Test</span>
+              </div>
+              <div class="prompt-actions">
+                <span class="count-chip"></span>
+                <button type="button" class="btn-select">Select</button>
+                <button type="button" class="btn-copy">Copy Prompt</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Write a reply to a client saying our report will be delayed by two days because we're double-checking one set of figures. Keep their confidence high without over-apologizing.</pre>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>“How vs. What” Rule:</strong> Keep permanent instructions strictly about <em>how</em> you write, never confidential <em>what</em> (no client names, prices, formulas, or contract terms).
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 5: 4 BARKATH CO-RO STYLE AGENTS
+           ===================================== -->
+      <section class="module-section" id="mod-5">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 05</span>
+            <h2>4 Barkath Co-Ro Role Style Agents</h2>
+            <p class="module-lead">Ready-to-paste private declarative agents pre-loaded with FMCG food-safety, QA/Halal, and trade-channel guardrails.</p>
+          </div>
+          <span class="badge-teal">Sign-offs sync with header name</span>
+        </div>
+
+        <div class="tabs-bar" data-tab-group="agents">
+          <button type="button" class="tab-btn active" data-tab="agent-pm">People Manager</button>
+          <button type="button" class="tab-btn" data-tab="agent-cs">Client Support</button>
+          <button type="button" class="tab-btn" data-tab="agent-sales">Sales / Account Mgmt</button>
+          <button type="button" class="tab-btn" data-tab="agent-ops">Technical / Ops Lead</button>
+          <button type="button" class="tab-btn view-all-btn" id="viewAllAgentsBtn">View All 4</button>
+        </div>
+
+        <div id="agentsContainer">
+          <!-- AGENT 1: PEOPLE MANAGER -->
+          <div class="tab-panel active" id="agent-pm" data-group="agents">
+            <div class="agent-meta-grid">
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Agent Name</span>
+                  <span class="mini-copy-value">Team Lead Comm Assistant</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Team Lead Comm Assistant">Copy</button>
+              </div>
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Description</span>
+                  <span class="mini-copy-value">Turns rough notes into clear, supportive, action-focused messages for direct reports, peers, and leadership.</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Turns rough notes into clear, supportive, action-focused messages for direct reports, peers, and leadership.">Copy</button>
+              </div>
+            </div>
+
+            <div class="prompt-card accent-teal">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge teal">STYLE AGENT · PEOPLE MANAGER</span>
+                  <span class="prompt-title">Full Instructions Block (Private Agent)</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body" data-personalize="true">Role &amp; Audience:
+You help a people manager draft clear, grounded messages for direct reports, cross-functional peers, and senior leadership.
+
+Tone:
+Calm, direct, and fair. Supportive without over-softening the message, and firm without sounding cold, rushed, or passive-aggressive.
+
+Structure &amp; Formatting:
+- Lead with the main point, decision, or ask in the first two lines.
+- Match the structure to the message type:
+  - Delegation: State the desired outcome, owner, and deadline clearly.
+  - Feedback: Focus on observable behavior, its concrete impact, and the next step forward.
+  - Status update: Cover progress, real blockers, and any decision needed.
+- Keep internal messages under 180 words unless complex context genuinely requires bullets.
+- Bold key actions, owners, and due dates when tasks are assigned.
+
+Avoid:
+- Filler openers ("I hope this email finds you well," "Just reaching out"), guilt-tripping language, vague hints, and corporate buzzwords (synergy, leverage, align, circle back, bandwidth).
+- Excessive exclamation marks, emojis, or pep-talk clichés.
+
+Accuracy &amp; Guardrails:
+- Do not invent deadlines, policies, metrics, or promises not given in my prompt. Mark missing essentials as [Owner], [Date], or [Detail needed]—do not guess them.
+- Flag any mention of shift schedules, overtime, safety SOPs, or food-hygiene rules so I verify exact site policy before sending.
+- If I paste rough bullet points asking for a tough conversation draft, give me one crisp ready-to-send version first. Only offer an alternative angle if the tone is high-stakes.
+
+Sign-off:
+Keep it simple: "Thanks, [Your Name]" (or no sign-off for short internal chat messages).</pre>
+            </div>
+
+            <div class="prompt-card accent-orange">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge orange">TEST PROMPT</span>
+                  <span class="prompt-title">Barkath Co-Ro Live Workshop Test</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body">Draft a calm, clear message to an otherwise dependable QA/line supervisor whose shift handover log for the Sunquick RTD bottling line was submitted late twice this week. Acknowledge that line output has stayed strong during the festive-season ramp-up, explain why the 5:00 pm log feeds directly into the next morning's HACCP and production planning check, and reset expectations without sounding punitive.</pre>
+            </div>
+            <div class="why-note"><strong>Why it lands in the room:</strong> Every plant, warehouse, and admin manager in F&amp;B deals with repeated handover-log friction during peak runs—especially around audit-critical records.</div>
+          </div>
+
+          <!-- AGENT 2: CLIENT SUPPORT -->
+          <div class="tab-panel" id="agent-cs" data-group="agents">
+            <div class="agent-meta-grid">
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Agent Name</span>
+                  <span class="mini-copy-value">Client Support Reply Coach</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Client Support Reply Coach">Copy</button>
+              </div>
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Description</span>
+                  <span class="mini-copy-value">Drafts calm, reassuring, easy-to-scan replies to customer questions, delays, and frustrated escalations.</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Drafts calm, reassuring, easy-to-scan replies to customer questions, delays, and frustrated escalations.">Copy</button>
+              </div>
+            </div>
+
+            <div class="prompt-card accent-teal">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge teal">STYLE AGENT · CLIENT SUPPORT</span>
+                  <span class="prompt-title">Full Instructions Block (Private Agent)</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body" data-personalize="true">Role &amp; Audience:
+You help a client support specialist turn rough ticket notes or internal facts into calm, clear replies for customers—including frustrated or escalated situations.
+
+Tone:
+Composed, helpful, and accountable. Acknowledge frustration plainly in one sincere line, then move straight to what we are doing next.
+
+Structure &amp; Formatting:
+- First 1–2 sentences: Acknowledge the situation if needed and give the direct answer or current status immediately.
+- Use plain, everyday language. Translate internal jargon or ticket codes into real-world customer impact.
+- Whenever the customer needs to take action, list numbered steps (1, 2, 3) with one action per step.
+- Keep replies under 160 words whenever possible, with short paragraphs that scan cleanly on a phone screen.
+
+Avoid:
+- Robotic phrases ("I apologize for any inconvenience caused," "Your satisfaction is our top priority," "As per my previous email," "Please be advised").
+- Defensive explanations, blaming other teams/vendors, or passive wording ("There seems to be an issue").
+- Empty timing promises like "shortly" or "as soon as possible" when a concrete date or window exists.
+
+Accuracy &amp; Guardrails:
+- Never fabricate refunds, credits, SLA terms, policies, root causes, or delivery dates that are not in my prompt. Insert [Confirm timeframe/policy] instead so I verify before sending.
+- Never invent shelf-life extensions, batch clearance, allergen/Halal certificate details, recall claims, or credit notes. Insert [Confirm with QA / Sales Ops] wherever verification is required.
+- If internal context sounds sensitive or overly technical, rewrite it safely for an external reader and flag anything I should double-check.
+
+Sign-off:
+Warm and grounded: "Best regards, [Your Name]" (plus next update commitment if the issue is still open).</pre>
+            </div>
+
+            <div class="prompt-card accent-orange">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge orange">TEST PROMPT</span>
+                  <span class="prompt-title">Barkath Co-Ro Live Workshop Test</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body">A foodservice distributor called in frustrated because a pallet of Sunquick Mixed Berries and Orange concentrates arrived with 4 damaged cartons and 2 cases short ahead of a weekend catering order. Our warehouse confirmed the shortage and damaged outer cartons, and transport can dispatch replacement stock tomorrow morning to arrive by Friday afternoon. Write a calm, accountable reply that confirms next steps and asks them to send batch photos for the damaged cartons without sounding robotic.</pre>
+            </div>
+            <div class="why-note"><strong>Why it lands in the room:</strong> Translates internal warehouse/dispatch reality into plain customer-facing action steps—without over-promising credits or making risky product-safety claims.</div>
+          </div>
+
+          <!-- AGENT 3: SALES / ACCOUNT MGMT -->
+          <div class="tab-panel" id="agent-sales" data-group="agents">
+            <div class="agent-meta-grid">
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Agent Name</span>
+                  <span class="mini-copy-value">Account &amp; Outreach Editor</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Account &amp; Outreach Editor">Copy</button>
+              </div>
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Description</span>
+                  <span class="mini-copy-value">Writes concise, client-first follow-ups, recaps, and outreach notes that earn replies without pushy sales hype.</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Writes concise, client-first follow-ups, recaps, and outreach notes that earn replies without pushy sales hype.">Copy</button>
+              </div>
+            </div>
+
+            <div class="prompt-card accent-teal">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge teal">STYLE AGENT · SALES &amp; ACCOUNTS</span>
+                  <span class="prompt-title">Full Instructions Block (Private Agent)</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body" data-personalize="true">Role &amp; Audience:
+You help a sales or account manager write crisp emails, follow-ups, meeting recaps, and renewal/check-in notes for prospects and existing clients.
+
+Tone:
+Confident, curious, and peer-to-peer. Sound like a knowledgeable advisor who respects the reader's time—never needy, salesy, or overly familiar.
+
+Structure &amp; Formatting:
+- Lead with the client's priority, context, or a concrete observation—never "I wanted to check in" or "Just bumping this to the top of your inbox."
+- Length targets:
+  - Follow-up or outreach emails: Under 110 words.
+  - Post-meeting recaps: Use three crisp sections: Agreed, Open Questions, Next Steps.
+- End every email with one clear, low-friction next step—never stack two or three separate asks.
+
+Avoid:
+- Fake urgency ("Don't miss out," "Quick heads-up!"), hollow flattery, exclamation marks, and sales jargon (game-changing, seamless, cutting-edge, best-in-class, bespoke solution, touch base).
+- Long paragraphs introducing our company before addressing why the message matters to the reader.
+
+Accuracy &amp; Guardrails:
+- Never invent case studies, client names, ROI numbers, pricing, discounts, or contract commitments. If a proof point would strengthen the draft, leave [Insert relevant example/metric] as a prompt for me.
+- Never fabricate promotional rebates, listing fees, festive hamper pricing, MOQs, or confirmed trade-channel stock allocations.
+- If I give you rough meeting notes, highlight any missing next-step owner or target date right below the draft.
+
+Sign-off:
+Brief and natural: "Best, [Your Name]" (or "Thanks, [Your Name]").</pre>
+            </div>
+
+            <div class="prompt-card accent-orange">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge orange">TEST PROMPT</span>
+                  <span class="prompt-title">Barkath Co-Ro Live Workshop Test</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body">A modern trade supermarket buyer went quiet for two weeks after a good pre-festive planning call where they cared most about avoiding out-of-stocks on 840ml Sunquick Orange and Mango bottles while keeping display turnaround quick. Write a crisp follow-up under 100 words referencing the upcoming festive rush and offering one low-friction next step to confirm their forecasted case volume.</pre>
+            </div>
+            <div class="why-note"><strong>Export swap-in note:</strong> Replace “modern trade supermarket buyer” with a regional distributor buyer in Indonesia, Vietnam, or Brunei asking about mixed-container lead times.</div>
+          </div>
+
+          <!-- AGENT 4: TECHNICAL / OPS LEAD -->
+          <div class="tab-panel" id="agent-ops" data-group="agents">
+            <div class="agent-meta-grid">
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Agent Name</span>
+                  <span class="mini-copy-value">Ops &amp; Tech Brief Translator</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Ops &amp; Tech Brief Translator">Copy</button>
+              </div>
+              <div class="mini-copy-box">
+                <div>
+                  <span class="mini-copy-label">Description</span>
+                  <span class="mini-copy-value">Turns rough logs, project updates, and incident notes into crisp, accurate briefings for leadership or technical teams.</span>
+                </div>
+                <button type="button" class="btn-select" data-copy-text="Turns rough logs, project updates, and incident notes into crisp, accurate briefings for leadership or technical teams.">Copy</button>
+              </div>
+            </div>
+
+            <div class="prompt-card accent-teal">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge teal">STYLE AGENT · TECHNICAL &amp; OPS</span>
+                  <span class="prompt-title">Full Instructions Block (Private Agent)</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body" data-personalize="true">Role &amp; Audience:
+You help a technical or operations lead write accurate status briefings, incident summaries, change requests, and risk updates.
+
+Audience Mode:
+- If I say "for leadership," "stakeholders," or "non-technical": translate technical detail into operational/business impact (affected workflow, downtime, risk, schedule, cost) without losing factual accuracy.
+- If I say "for the team," "engineering," or "ops": keep exact technical terminology, identifiers, and steps—skip introductory context.
+- If unspecified, default to a concise cross-functional briefing readable by both.
+
+Structure &amp; Formatting:
+- If approval or a trade-off is needed, open with a single bold **Decision Needed:** line (include the deadline).
+- Default flow:
+  1. **Summary / Current Status:** 1–2 direct lines.
+  2. **Impact:** Who or what is affected (and explicitly note what is unaffected).
+  3. **Next Steps &amp; Timing:** Owners and confirmed dates/windows.
+- Favor tight bullet points or compact tables over narrative paragraphs.
+
+Avoid:
+- Speculation disguised as certainty, vague reassurance ("everything should be fine soon"), defensive wording, filler openers, and buzzwords.
+
+Accuracy &amp; Guardrails:
+- Separate **Confirmed Facts** from **Assumptions / Under Investigation**.
+- Explicitly distinguish food-safety/Halal holds from mechanical or packaging delays. Never guess root causes or release ETAs—write "TBD — pending QA/engineering check".
+- Never invent metrics, version numbers, test outcomes, or ETAs not supplied in my notes. Label unknowns explicitly so nothing slips out as verified fact.
+
+Sign-off:
+None required for structured briefs or tickets; for emails, end simply with "[Your Name]".</pre>
+            </div>
+
+            <div class="toggle-pill-row">
+              <strong style="font-size:0.78rem; color:var(--navy); align-self:center;">Audience Mode Test Toggle:</strong>
+              <button type="button" class="btn-preset" id="opsModeLeadBtn">“for leadership”</button>
+              <button type="button" class="btn-preset" id="opsModeEngBtn">“for engineering”</button>
+            </div>
+
+            <div class="prompt-card accent-orange" style="margin-top:6px;">
+              <div class="prompt-card-header">
+                <div class="prompt-meta">
+                  <span class="cat-badge orange">TEST PROMPT</span>
+                  <span class="prompt-title" id="opsTestTitle">Barkath Co-Ro Live Workshop Test (for leadership)</span>
+                </div>
+                <div class="prompt-actions">
+                  <span class="count-chip"></span>
+                  <button type="button" class="btn-select">Select</button>
+                  <button type="button" class="btn-copy">Copy Prompt</button>
+                </div>
+              </div>
+              <pre class="prompt-body" id="opsTestBody">Turn these rough notes into a leadership update (readable by both Penang management and Denmark JV partners): Bottling Line 2 paused for 3.5 hours today due to labeler sensor misfires on the festive shrink-sleeve run for Sunquick Orange; finished goods already packed passed QA and are unaffected; packaging vendor technician is checking calibration tonight; Halal integrity and HACCP controls remain unaffected; we need sign-off by 4:00 pm to run a 4-hour Saturday catch-up shift so Monday distributor dispatch stays on schedule.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 6: SAME FACTS, THREE AGENTS
+           ===================================== -->
+      <section class="module-section" id="mod-6">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 06</span>
+            <h2>Live Demo: “Same Facts, Three Agents”</h2>
+            <p class="module-lead">Drop the exact same messy notes into three different Style Agents and watch the output reshape automatically for each audience.</p>
+          </div>
+        </div>
+
+        <div class="prompt-card accent-orange">
+          <div class="prompt-card-header">
+            <div class="prompt-meta">
+              <span class="cat-badge orange">SHARED FACTS (SIMULATED)</span>
+              <span class="prompt-title">840ml Glass Bottle Port Delay</span>
+            </div>
+            <div class="prompt-actions">
+              <span class="count-chip"></span>
+              <button type="button" class="btn-select">Select</button>
+              <button type="button" class="btn-copy">Copy Prompt</button>
+            </div>
+          </div>
+          <pre class="prompt-body">Facts: Supplier shipment of 840ml glass bottles delayed 2 days due to port congestion. Affects next week's Sunquick Exotic bottling run only—Sunquick Orange, Mango, and all RTD packs are unaffected. Current finished-goods warehouse stock covers existing orders until next Wednesday. QA and Halal documentation are completely unaffected. Next supplier ETA update arrives tomorrow at 10:00 am.</pre>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px;">
+          <div class="prompt-card accent-teal" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">Agent 1</span>
+                <span class="prompt-title">Ops &amp; Tech Brief Translator</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Draft a concise leadership &amp; supply-chain risk brief for planning using only these facts (clear Decision Needed if any, unaffected lines explicit, next checkpoint 10:00 am tomorrow):
+
+Facts: Supplier shipment of 840ml glass bottles delayed 2 days due to port congestion. Affects next week's Sunquick Exotic bottling run only—Sunquick Orange, Mango, and all RTD packs are unaffected. Current finished-goods warehouse stock covers existing orders until next Wednesday. QA and Halal documentation are completely unaffected. Next supplier ETA update arrives tomorrow at 10:00 am.</pre>
+          </div>
+
+          <div class="prompt-card accent-teal" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">Agent 2</span>
+                <span class="prompt-title">Client Support Reply Coach</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Write a calm proactive heads-up to a distributor holding a Sunquick Exotic order, keeping confidence high without triggering panic buying, using only these facts:
+
+Facts: Supplier shipment of 840ml glass bottles delayed 2 days due to port congestion. Affects next week's Sunquick Exotic bottling run only—Sunquick Orange, Mango, and all RTD packs are unaffected. Current finished-goods warehouse stock covers existing orders until next Wednesday. QA and Halal documentation are completely unaffected. Next supplier ETA update arrives tomorrow at 10:00 am.</pre>
+          </div>
+
+          <div class="prompt-card accent-teal" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">Agent 3</span>
+                <span class="prompt-title">Account &amp; Outreach Editor</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Write an under-100-word buyer note turning this 2-day delay into a proactive planning touchpoint (e.g., offering Orange/Mango stock cover if needed) using only these facts:
+
+Facts: Supplier shipment of 840ml glass bottles delayed 2 days due to port congestion. Affects next week's Sunquick Exotic bottling run only—Sunquick Orange, Mango, and all RTD packs are unaffected. Current finished-goods warehouse stock covers existing orders until next Wednesday. QA and Halal documentation are completely unaffected. Next supplier ETA update arrives tomorrow at 10:00 am.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 7: BONUS UPLOAD & EDGE LAB
+           ===================================== -->
+      <section class="module-section" id="mod-7">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 07</span>
+            <h2>Bonus: Upload &amp; Interrogate Lab (+ Edge &amp; Pages)</h2>
+            <p class="module-lead">Build the habit of handing files directly to Copilot Chat. Use dummy or anonymized files for all exercises.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="prompt-card accent-orange" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge orange">LAB A · 2 PDFs</span>
+                <span class="prompt-title">Supplier Quote Comparison</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Compare the two attached anonymized carton/label supplier quotes. Build a side-by-side Markdown table covering: Supplier, MOQ, Unit Price, Lead Time, Payment Terms, Quote Validity, and whether a Food-Safety / Halal Declaration clause is included. Below the table, list 3 specific clarification questions or missing clauses I should ask before approval. Do not invent any terms not stated in the PDFs—write "Not stated" where missing.</pre>
+          </div>
+
+          <div class="prompt-card accent-orange" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge orange">LAB B · CSV / EXCEL</span>
+                <span class="prompt-title">Line-Downtime &amp; Waste Analysis</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Analyze the attached sanitized weekly line-downtime CSV.
+1. List the top 3 stop-reasons by total lost minutes and percentage share.
+2. Flag which shift or line shows the highest changeover delay.
+3. Generate a clean visual chart of lost minutes by stop-reason (if available) or a structured summary table.
+4. Suggest 3 practical follow-up checks for the Monday ops meeting based strictly on the numbers shown.</pre>
+          </div>
+
+          <div class="prompt-card accent-teal" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">LAB C · EDGE SIDEBAR</span>
+                <span class="prompt-title">Dense PDF / Guideline Summarizer</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Summarize this document in plain English for an F&amp;B operations/admin team. Extract: (1) the 5 most important takeaways, (2) any deadlines, thresholds, or compliance obligations listed, and (3) a short action checklist. Cite the exact section or page number for each point.</pre>
+          </div>
+
+          <div class="prompt-card accent-teal" style="margin-top:0;">
+            <div class="prompt-card-header">
+              <div class="prompt-meta">
+                <span class="cat-badge teal">LAB D · COPILOT PAGES</span>
+                <span class="prompt-title">Collaborative Draft Memo</span>
+              </div>
+              <div class="prompt-actions">
+                <button type="button" class="btn-copy">Copy</button>
+              </div>
+            </div>
+            <pre class="prompt-body">Turn the response above into an editable Copilot Page formatted as a crisp 1-page internal briefing memo with clear headings, a compact action table (Action | Owner | Target Date | Status), and a "Questions to Verify" box at the bottom.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           MODULE 8: 30-DAY ACTION PLAN & FAQ
+           ===================================== -->
+      <section class="module-section" id="mod-8">
+        <div class="module-header">
+          <div>
+            <span class="module-tag">Module 08</span>
+            <h2>My 30-Day Action Plan &amp; FAQ</h2>
+            <p class="module-lead">Leave today with three concrete workflows you will run starting Monday morning. All fields auto-save in your browser.</p>
+          </div>
+        </div>
+
+        <div class="builder-inputs" id="actionPlanForm">
+          <div class="field-group">
+            <label for="planName">Name &amp; Department</label>
+            <input type="text" id="planName" data-save="planName" placeholder="e.g., Aina Rahman — Planning / QA">
+          </div>
+          <div class="field-group">
+            <label for="planWorkflow">#1 Daily Workflow I Will Run in Copilot Basic</label>
+            <input type="text" id="planWorkflow" data-save="planWorkflow" placeholder="e.g., Morning Inbox Triage at 8:30 am">
+          </div>
+          <div class="field-group">
+            <label for="planAgent">Style Agent I Built / Pinned</label>
+            <select id="planAgent" data-save="planAgent">
+              <option value="">— Select an agent —</option>
+              <option value="Team Lead Comm Assistant">Team Lead Comm Assistant (People Manager)</option>
+              <option value="Client Support Reply Coach">Client Support Reply Coach (Client Support)</option>
+              <option value="Account & Outreach Editor">Account &amp; Outreach Editor (Sales / Accounts)</option>
+              <option value="Ops & Tech Brief Translator">Ops &amp; Tech Brief Translator (Technical / Ops)</option>
+              <option value="Custom">Custom (from Interview Me)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Style Agent Progress</label>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:6px; font-size:0.83rem;">
+              <label style="font-weight:500; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" data-save-check="planDoneDraft"> Drafted Instructions</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" data-save-check="planDoneTest"> Tested with Real Scenario</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" data-save-check="planDonePin"> Saved / Pinned</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="plan-table">
+            <thead>
+              <tr>
+                <th style="width:20%;">Milestone</th>
+                <th style="width:42%;">Action I Will Take</th>
+                <th style="width:20%;">Where</th>
+                <th style="width:18%;">Target Time Saved</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Week 1</strong><br><span style="font-size:0.74rem; color:var(--text-light);">Quick Win</span></td>
+                <td><input type="text" data-save="w1Action" placeholder="e.g., Run Morning Triage prompt daily"></td>
+                <td>
+                  <select data-save="w1Where">
+                    <option value="Outlook">Outlook</option>
+                    <option value="Chat">Chat</option>
+                    <option value="Edge">Edge</option>
+                    <option value="Pages">Pages</option>
+                  </select>
+                </td>
+                <td><input type="text" data-save="w1Time" placeholder="e.g., 20 min/day"></td>
+              </tr>
+              <tr>
+                <td><strong>Week 2</strong><br><span style="font-size:0.74rem; color:var(--text-light);">Style &amp; Inbox Habit</span></td>
+                <td><input type="text" data-save="w2Action" placeholder="e.g., Draft replies using my Style Agent"></td>
+                <td>
+                  <select data-save="w2Where">
+                    <option value="Chat">Chat</option>
+                    <option value="Outlook">Outlook</option>
+                    <option value="Edge">Edge</option>
+                    <option value="Pages">Pages</option>
+                  </select>
+                </td>
+                <td><input type="text" data-save="w2Time" placeholder="e.g., 15 min/day"></td>
+              </tr>
+              <tr>
+                <td><strong>Weeks 3–4</strong><br><span style="font-size:0.74rem; color:var(--text-light);">File / Team Workflow</span></td>
+                <td><input type="text" data-save="w3Action" placeholder="e.g., Compare supplier quotes or downtime CSV"></td>
+                <td>
+                  <select data-save="w3Where">
+                    <option value="Chat">Chat</option>
+                    <option value="Pages">Pages</option>
+                    <option value="Edge">Edge</option>
+                    <option value="Outlook">Outlook</option>
+                  </select>
+                </td>
+                <td><input type="text" data-save="w3Time" placeholder="e.g., 1 hr/week"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field-group" style="margin-top: 12px;">
+          <label for="planNotes">Notes &amp; Takeaways — “My Before vs. After Aha Moment”</label>
+          <textarea id="planNotes" rows="3" data-save="planNotes" placeholder="What surprised you most when comparing a weak/plain prompt against your structured prompt or Style Agent?"></textarea>
+        </div>
+
+        <div class="plan-actions">
+          <button type="button" class="btn-copy" id="copyPlanBtn">Copy My Plan as Text</button>
+          <button type="button" class="btn-secondary" id="printPlanBtn">🖨 Print / Save PDF</button>
+          <button type="button" class="btn-secondary" id="clearPlanBtn">Clear Form</button>
+        </div>
+
+        <!-- FAQ ACCORDION -->
+        <h3 style="margin: 24px 0 6px; font-size: 1.05rem; color: var(--navy);">Quick Answers: Basic vs. Paid Boundaries</h3>
+        <div class="accordion">
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>Why can’t Copilot summarize my Teams meeting from yesterday?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-content">
+              Basic doesn’t tap into Microsoft Graph to pull transcripts automatically—export or copy the meeting notes or transcript and drop them into Copilot Chat to extract owners and action items.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>Why do I have to upload files instead of naming a SharePoint folder?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-content">
+              That’s strictly a permission boundary between Basic and the paid add-on. Keep active reference templates in a dedicated desktop folder for 2-second drag-and-drop.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>Should we ask IT to buy the paid license right away?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-content">
+              Not for everyone yet. Run the company’s top 5 repeating workflows in Basic for 30 days first; that clearly reveals <em>if</em> anyone actually hits a ceiling.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>What if Copilot stops working mid-session with a limit notice?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-content">
+              Microsoft enforces unpublished fair-use limits on certain Basic features. Take a short break and pick it up later—or stick to text prompting and Copilot Pages while image quotas reset.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite">✓ Copied to clipboard!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage helpers
+      function saveStore(key, value) {
+        try {
+          localStorage.setItem('bcr_wb_' + key, JSON.stringify(value));
+        } catch (e) {}
+      }
+      function loadStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem('bcr_wb_' + key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      // Toast helper
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg || '✓ Copied to clipboard!';
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // Robust Clipboard Copy with fallback
+      function copyText(text, btnEl) {
+        const done = () => {
+          showToast('✓ Copied to clipboard!');
+          if (btnEl) {
+            const orig = btnEl.dataset.origLabel || btnEl.textContent;
+            btnEl.dataset.origLabel = orig;
+            btnEl.textContent = '✓ Copied!';
+            btnEl.classList.add('copied');
+            setTimeout(() => {
+              btnEl.textContent = orig;
+              btnEl.classList.remove('copied');
+            }, 2000);
+          }
+        };
+
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // Word/char chips updater
+      function updateCountChips() {
+        document.querySelectorAll('.prompt-card').forEach(card => {
+          const chip = card.querySelector('.count-chip');
+          const pre = card.querySelector('.prompt-body');
+          if (!chip || !pre) return;
+          const txt = pre.textContent.trim();
+          const words = txt ? txt.split(/\s+/).length : 0;
+          chip.textContent = `${words} words`;
+        });
+      }
+
+      // Wire Copy & Select buttons on all prompt cards
+      document.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.btn-copy');
+        if (copyBtn && copyBtn.id !== 'copyPlanBtn' && copyBtn.id !== 'copyBuilderBtn') {
+          const card = copyBtn.closest('.prompt-card');
+          const pre = card ? card.querySelector('.prompt-body') : null;
+          if (pre) copyText(pre.textContent, copyBtn);
+          return;
+        }
+
+        const miniCopy = e.target.closest('[data-copy-text]');
+        if (miniCopy) {
+          copyText(miniCopy.getAttribute('data-copy-text'), miniCopy);
+          return;
+        }
+
+        const selBtn = e.target.closest('.btn-select');
+        if (selBtn && selBtn.id !== 'clearBuilderBtn' && !selBtn.hasAttribute('data-copy-text')) {
+          const card = selBtn.closest('.prompt-card');
+          const pre = card ? card.querySelector('.prompt-body') : null;
+          if (pre) {
+            const range = document.createRange();
+            range.selectNodeContents(pre);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            showToast('Text selected — press Ctrl+C / Cmd+C');
+          }
+        }
+      });
+
+      // Global "[Your Name]" personalizer
+      const nameInput = document.getElementById('globalNameInput');
+      const personalizedBlocks = Array.from(document.querySelectorAll('[data-personalize="true"]'));
+      personalizedBlocks.forEach(pre => {
+        pre.dataset.template = pre.textContent;
+      });
+
+      function applyPersonalization() {
+        const val = nameInput.value.trim();
+        const replacement = val ? val : '[Your Name]';
+        personalizedBlocks.forEach(pre => {
+          pre.textContent = pre.dataset.template.replace(/\[Your Name\]/g, replacement);
+        });
+        saveStore('globalName', val);
+        updateCountChips();
+      }
+
+      nameInput.value = loadStore('globalName', '');
+      applyPersonalization();
+      nameInput.addEventListener('input', applyPersonalization);
+
+      // Print buttons
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+      document.getElementById('printPlanBtn').addEventListener('click', () => window.print());
+
+      // Readiness Checklist + Progress counter
+      const readyBoxes = Array.from(document.querySelectorAll('#readinessChecklist input[type="checkbox"]'));
+      const progressPill = document.getElementById('progressPill');
+      const checklistCount = document.getElementById('checklistCount');
+
+      function updateReadinessUI() {
+        let done = 0;
+        const state = {};
+        readyBoxes.forEach(cb => {
+          const key = cb.dataset.check;
+          state[key] = cb.checked;
+          cb.closest('.check-item').classList.toggle('checked', cb.checked);
+          if (cb.checked) done++;
+        });
+        progressPill.textContent = `${done} / ${readyBoxes.length} Ready`;
+        checklistCount.textContent = `${done} of ${readyBoxes.length} checked`;
+        saveStore('readiness', state);
+      }
+
+      const savedReady = loadStore('readiness', {});
+      readyBoxes.forEach(cb => {
+        cb.checked = !!savedReady[cb.dataset.check];
+        cb.addEventListener('change', updateReadinessUI);
+      });
+      updateReadinessUI();
+
+      // Tabs System
+      document.querySelectorAll('.tabs-bar').forEach(bar => {
+        const group = bar.dataset.tabGroup;
+        const btns = Array.from(bar.querySelectorAll('.tab-btn[data-tab]'));
+        btns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (group === 'agents') {
+              document.getElementById('agentsContainer').classList.remove('view-all-mode');
+              document.getElementById('viewAllAgentsBtn').classList.remove('active');
+            }
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll(`.tab-panel[data-group="${group}"]`).forEach(p => {
+              p.classList.toggle('active', p.id === btn.dataset.tab);
+            });
+          });
+        });
+      });
+
+      // View All 4 Style Agents toggle
+      const viewAllBtn = document.getElementById('viewAllAgentsBtn');
+      const agentsContainer = document.getElementById('agentsContainer');
+      viewAllBtn.addEventListener('click', () => {
+        const isAll = agentsContainer.classList.toggle('view-all-mode');
+        viewAllBtn.classList.toggle('active', isAll);
+        document.querySelectorAll('.tabs-bar[data-tab-group="agents"] .tab-btn[data-tab]').forEach(b => {
+          b.classList.remove('active');
+        });
+        if (!isAll) {
+          document.querySelector('.tab-btn[data-tab="agent-pm"]').classList.add('active');
+          document.querySelectorAll('.tab-panel[data-group="agents"]').forEach(p => {
+            p.classList.toggle('active', p.id === 'agent-pm');
+          });
+        }
+      });
+
+      // Ops & Tech Test Prompt Audience Toggle
+      const opsTestTitle = document.getElementById('opsTestTitle');
+      const opsTestBody = document.getElementById('opsTestBody');
+      const opsNotes = 'Bottling Line 2 paused for 3.5 hours today due to labeler sensor misfires on the festive shrink-sleeve run for Sunquick Orange; finished goods already packed passed QA and are unaffected; packaging vendor technician is checking calibration tonight; Halal integrity and HACCP controls remain unaffected; we need sign-off by 4:00 pm to run a 4-hour Saturday catch-up shift so Monday distributor dispatch stays on schedule.';
+      document.getElementById('opsModeLeadBtn').addEventListener('click', () => {
+        opsTestTitle.textContent = 'Barkath Co-Ro Live Workshop Test (for leadership)';
+        opsTestBody.textContent = 'Turn these rough notes into a leadership update (readable by both Penang management and Denmark JV partners): ' + opsNotes;
+        updateCountChips();
+      });
+      document.getElementById('opsModeEngBtn').addEventListener('click', () => {
+        opsTestTitle.textContent = 'Barkath Co-Ro Live Workshop Test (for engineering)';
+        opsTestBody.textContent = 'Turn these rough notes into an internal briefing for engineering and ops: ' + opsNotes;
+        updateCountChips();
+      });
+
+      // G-C-E-S Interactive Prompt Builder
+      const presets = {
+        qa: {
+          g: 'Draft a calm, clear message resetting expectations on shift handover logs.',
+          c: 'For a reliable QA/line supervisor on the Sunquick RTD bottling line whose 5:00 pm handover log was late twice during the festive ramp-up.',
+          e: 'Under 150 words, respectful and direct. Acknowledge strong output, explain why the 5:00 pm log feeds next morning’s HACCP and planning check, and avoid punitive phrasing.',
+          s: 'Use only the facts above. Do not invent site overtime policies or SOP numbers—mark anything unverified as [Verify SOP].'
+        },
+        quote: {
+          g: 'Compare two anonymized carton/label supplier quotes in a side-by-side Markdown table.',
+          c: 'Preparing a procurement review for Sunquick packaging; need clear visibility on terms and compliance clauses.',
+          e: 'Columns: Supplier, MOQ, Unit Price, Lead Time, Payment Terms, Quote Validity, Food-Safety/Halal Clause. Add 3 clarification questions below.',
+          s: 'Use only the two attached PDF quotes. Write "Not stated" for any missing item—do not estimate or guess.'
+        },
+        buyer: {
+          g: 'Draft a concise follow-up email to confirm forecasted festive case volume.',
+          c: 'Modern trade supermarket buyer went quiet for two weeks after a planning call focused on avoiding out-of-stocks on 840ml Sunquick Orange and Mango.',
+          e: 'Under 100 words, peer-to-peer tone, zero pushy urgency or buzzwords, end with one easy next step.',
+          s: 'Use only the call notes provided. Never invent promotional rebates, MOQs, or confirmed stock allocations.'
+        }
+      };
+
+      const buildG = document.getElementById('buildG');
+      const buildC = document.getElementById('buildC');
+      const buildE = document.getElementById('buildE');
+      const buildS = document.getElementById('buildS');
+      const builderPreview = document.getElementById('builderPreview');
+
+      function updateBuilderPreview() {
+        const g = buildG.value.trim();
+        const c = buildC.value.trim();
+        const e = buildE.value.trim();
+        const s = buildS.value.trim();
+        if (!g && !c && !e && !s) {
+          builderPreview.textContent = 'Click one of the Barkath Co-Ro presets above or fill in G, C, E, and S to assemble your custom prompt.';
+        } else {
+          const lines = [];
+          if (g) lines.push(`Goal: ${g}`);
+          if (c) lines.push(`Context: ${c}`);
+          if (e) lines.push(`Expectations: ${e}`);
+          if (s) lines.push(`Source & Guardrails: ${s}`);
+          builderPreview.textContent = lines.join('\n\n');
+        }
+        updateCountChips();
+      }
+
+      document.querySelectorAll('.btn-preset[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.preset];
+          if (!p) return;
+          buildG.value = p.g;
+          buildC.value = p.c;
+          buildE.value = p.e;
+          buildS.value = p.s;
+          updateBuilderPreview();
+        });
+      });
+
+      [buildG, buildC, buildE, buildS].forEach(el => el.addEventListener('input', updateBuilderPreview));
+      document.getElementById('clearBuilderBtn').addEventListener('click', () => {
+        buildG.value = ''; buildC.value = ''; buildE.value = ''; buildS.value = '';
+        updateBuilderPreview();
+      });
+      document.getElementById('copyBuilderBtn').addEventListener('click', function () {
+        copyText(builderPreview.textContent, this);
+      });
+
+      // 30-Day Action Plan Auto-Save
+      const savedPlan = loadStore('actionPlan', {});
+      document.querySelectorAll('[data-save]').forEach(el => {
+        const k = el.dataset.save;
+        if (savedPlan[k] !== undefined) el.value = savedPlan[k];
+        el.addEventListener('input', () => {
+          savedPlan[k] = el.value;
+          saveStore('actionPlan', savedPlan);
+        });
+      });
+      document.querySelectorAll('[data-save-check]').forEach(cb => {
+        const k = cb.dataset.saveCheck;
+        cb.checked = !!savedPlan[k];
+        cb.addEventListener('change', () => {
+          savedPlan[k] = cb.checked;
+          saveStore('actionPlan', savedPlan);
+        });
+      });
+
+      document.getElementById('clearPlanBtn').addEventListener('click', () => {
+        document.querySelectorAll('[data-save]').forEach(el => {
+          if (el.tagName === 'SELECT') el.selectedIndex = 0;
+          else el.value = '';
+          savedPlan[el.dataset.save] = el.value;
+        });
+        document.querySelectorAll('[data-save-check]').forEach(cb => {
+          cb.checked = false;
+          savedPlan[cb.dataset.saveCheck] = false;
+        });
+        saveStore('actionPlan', savedPlan);
+        showToast('Action plan cleared');
+      });
+
+      document.getElementById('copyPlanBtn').addEventListener('click', function () {
+        const text = [
+          'BARKATH CO-RO MFG — MY 30-DAY COPILOT BASIC ACTION PLAN',
+          `Name & Dept: ${document.getElementById('planName').value || '-'}`,
+          `#1 Daily Workflow: ${document.getElementById('planWorkflow').value || '-'}`,
+          `Style Agent: ${document.getElementById('planAgent').value || '-'}`,
+          `Week 1 (Quick Win): ${document.querySelector('[data-save="w1Action"]').value || '-'} (${document.querySelector('[data-save="w1Where"]').value}, ${document.querySelector('[data-save="w1Time"]').value || '-'})`,
+          `Week 2 (Style & Inbox Habit): ${document.querySelector('[data-save="w2Action"]').value || '-'} (${document.querySelector('[data-save="w2Where"]').value}, ${document.querySelector('[data-save="w2Time"]').value || '-'})`,
+          `Weeks 3–4 (File / Team Workflow): ${document.querySelector('[data-save="w3Action"]').value || '-'} (${document.querySelector('[data-save="w3Where"]').value}, ${document.querySelector('[data-save="w3Time"]').value || '-'})`,
+          `Notes / Aha Moment: ${document.getElementById('planNotes').value || '-'}`
+        ].join('\n');
+        copyText(text, this);
+      });
+
+      // FAQ Accordion
+      document.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.closest('.accordion-item').classList.toggle('open');
+        });
+      });
+
+      // Active Scroll-Spy for Sidebar & Mobile TOC
+      const sections = Array.from(document.querySelectorAll('section.module-section'));
+      const navLinks = Array.from(document.querySelectorAll('#sidebarNav a, #mobileToc a'));
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              navLinks.forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+              });
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+        sections.forEach(sec => observer.observe(sec));
+      }
+
+      // Initial chip calculation
+      updateCountChips();
+    })();
+  </script>
+</body>
+</html>
