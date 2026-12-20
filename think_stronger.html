@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Think Stronger with AI: The 4-Part Intelligent Playbook</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              bg: '#F8FAFC',
+              navy: '#0F172A',
+              blue: '#2563EB',
+              blueDark: '#1D4ED8',
+              amber: '#F59E0B',
+              emerald: '#10B981',
+              rose: '#E11D48'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Drawer & Modal Animations */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-enter { animation: slideInRight 0.22s ease-out forwards; }
+
+    @keyframes slideUpFade {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUpFade 0.2s ease-out forwards; }
+
+    /* Accessible toggle switch */
+    .toggle-checkbox:checked { right: 0; border-color: #F59E0B; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #F59E0B; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP HEADER & GLOBAL CONTROLS                                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+      <!-- Row 1: Title, Progress, Timer, Key Lessons -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+              Think Stronger with AI: The 4-Part Intelligent Playbook
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+              From Asking to Edgewise Analysis &mdash; Laziness, Mastery, Critique, and Curiosity
+            </p>
+          </div>
+        </div>
+
+        <!-- Right-side status controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Progress Pill -->
+          <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 min-w-[175px]">
+            <div class="flex-1">
+              <div class="flex justify-between text-[10px] font-bold text-slate-600 mb-1">
+                <span>PROGRESS</span>
+                <span id="overall-progress-text" class="text-emerald-600">0 / 12 stages</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="overall-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 90-Min Workshop Timer -->
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timer-display" class="font-mono text-xs sm:text-sm font-bold text-slate-800 w-[48px] text-center">90:00</span>
+            <button id="timer-toggle-btn" onclick="toggleTimer()"
+              class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
+              Start
+            </button>
+            <button onclick="resetTimer()" title="Reset Timer to 90:00"
+              class="px-2 py-1 text-[11px] font-medium rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">
+              Reset
+            </button>
+          </div>
+
+          <!-- Key Lessons Button -->
+          <button onclick="openLessonsDrawer()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Key Lessons
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Domain Selector, Facilitator Mode, Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Domain / Industry Selector -->
+          <div class="flex items-center gap-2">
+            <label for="domain-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+              Sample Domain:
+            </label>
+            <select id="domain-select" onchange="changeDomain(this.value)"
+              class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition cursor-pointer">
+              <option value="Marketing & Sales">Marketing &amp; Sales</option>
+              <option value="Operations & Compliance">Operations &amp; Compliance</option>
+              <option value="Strategy & Finance">Strategy &amp; Finance</option>
+              <option value="General / Personal">General / Personal</option>
+            </select>
+          </div>
+
+          <!-- Facilitator Mode Toggle -->
+          <button id="facilitator-toggle-btn" onclick="toggleFacilitatorMode()"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-white border-slate-200 text-slate-600 hover:bg-amber-50">
+            <span id="facilitator-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition"></span>
+            <span>Facilitator Mode: <strong id="facilitator-label">OFF</strong></span>
+          </button>
+        </div>
+
+        <!-- Export / Copy / Reset Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyAllPrompts()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy All Prompts</span>
+          </button>
+          <button onclick="exportSession()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span>Export (.md)</span>
+          </button>
+          <button onclick="openResetModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+            Reset Workshop
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN LAYOUT                                                           -->
+  <!-- ===================================================================== -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+      <!-- Phase Navigation Sidebar / Mobile Horizontal Tabs -->
+      <aside class="w-full lg:w-72 shrink-0">
+        <div class="lg:sticky lg:top-[132px] space-y-2">
+          <p class="hidden lg:block text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">
+            Workshop Phases (90 Min)
+          </p>
+          <nav id="phase-nav" class="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
+            <!-- Rendered by JS -->
+          </nav>
+
+          <!-- Compact Daily Desk Rule Card -->
+          <div class="hidden lg:block mt-4 p-4 rounded-2xl bg-slate-900 text-white shadow-sm">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daily Desk Rule</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed mb-3">
+              <strong class="text-white">Zone 1 (Capped):</strong> Use DRAG + AIM and move on.<br />
+              <strong class="text-white">Zone 2 (Uncapped):</strong> Climb the Hill, hit the Gym, think like a Fool.
+            </p>
+            <button onclick="openLessonsDrawer()"
+              class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+              Open Key Lessons Cheat Sheet
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Panel -->
+      <main id="main-content" class="flex-1 min-w-0">
+        <!-- Rendered by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- KEY LESSONS SLIDE-OVER DRAWER                                         -->
+  <!-- ===================================================================== -->
+  <div id="lessons-drawer-overlay" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeLessonsDrawer()"></div>
+    <div class="fixed inset-y-0 right-0 max-w-lg w-full bg-white shadow-2xl drawer-enter flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Key Lessons Cheat Sheet</h2>
+          <p class="text-xs text-slate-500">The 4-Part Intelligent Playbook Reference</p>
+        </div>
+        <button onclick="closeLessonsDrawer()"
+          class="p-2 rounded-xl hover:bg-slate-200 text-slate-500 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700">
+        <!-- 1. Two Curves -->
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+          <h3 class="font-bold text-amber-900 mb-1">1. Two Curves: Where to Spend Energy</h3>
+          <ul class="space-y-1.5 text-xs leading-relaxed text-amber-950">
+            <li><strong>Zone 1 — Intelligent Laziness (Capped Payoff):</strong> Routine formatting, basic drafts, status notes. Satisfice ("good enough") and delegate fast.</li>
+            <li><strong>Zone 2 — Zone of Obsession (Uncapped Payoff):</strong> Strategy, taste, judgment, key relationships. Keep your full human focus here.</li>
+          </ul>
+        </div>
+        <!-- 2. DRAG Framework -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-slate-900 mb-2">2. DRAG Framework (What to Delegate)</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100"><strong>D — Drafting:</strong> Break blank-page syndrome.</div>
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100"><strong>R — Research:</strong> Synthesize sources rapidly.</div>
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100"><strong>A — Analysis:</strong> First-pass pattern finding.</div>
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100"><strong>G — Grunt Work:</strong> Clean, reformat, tabulate.</div>
+          </div>
+        </div>
+        <!-- 3. AIM Protocol -->
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+          <h3 class="font-bold text-blue-900 mb-1">3. AIM Protocol (How to Direct)</h3>
+          <p class="text-xs text-blue-950 leading-relaxed">
+            <strong>A — Actor:</strong> Specific role or persona.<br />
+            <strong>I — Input:</strong> Raw context, data, and constraints.<br />
+            <strong>M — Mission:</strong> Exact deliverable, audience, and format.
+          </p>
+        </div>
+        <!-- 4. Intelligent Hill -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-slate-900 mb-1">4. The Intelligent Hill (4 Prompting Camps)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            AI is a <em>probability engine</em>, not a calculator. Climb upward:<br />
+            <strong>One-Shot</strong> (1 style example) &rarr; <strong>Few-Shot</strong> (3+ voice examples + pattern check) &rarr; <strong>Chain-of-Thought</strong> (show step-by-step logic before editing) &rarr; <strong>Agents</strong> (multi-role sequential workflow).
+          </p>
+        </div>
+        <!-- 5. Intelligent Gym -->
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <h3 class="font-bold text-emerald-900 mb-1">5. The Intelligent Gym (Progressive Overload)</h3>
+          <p class="text-xs text-emerald-950 leading-relaxed">
+            <strong>Remove friction</strong> for information tasks; <strong>add friction</strong> for transformation tasks. Quiz yourself across 4 tiers: <em>High School &rarr; College &rarr; Executive Interview &rarr; Irate Skeptical Boss</em>.
+          </p>
+        </div>
+        <!-- 6. Intelligent Fool -->
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+          <h3 class="font-bold text-rose-900 mb-1">6. The Intelligent Fool (Beginner’s Mind)</h3>
+          <p class="text-xs text-rose-950 leading-relaxed">
+            Ego is the biggest barrier to growth. Use AI as a private, judgment-free sandbox. Run the <strong>Iterative Simplification Loop</strong> (ask "explain like I'm 10" 3&times; in a row) until the core mechanism is crystal clear.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RESET CONFIRMATION MODAL (No browser confirm/alert)                   -->
+  <!-- ===================================================================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeResetModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Reset Workshop Progress?</h3>
+      <p class="text-sm text-slate-600 mt-1 mb-5">
+        This will permanently clear all your entered prompt fields, self-check boxes, completed stages, and reflection notes from local storage.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Cancel
+        </button>
+        <button onclick="confirmResetWorkshop()"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. MULTI-DOMAIN SAMPLE EXAMPLES (Generic, zero company names)
+    // =========================================================================
+    const DOMAINS = [
+      'Marketing & Sales',
+      'Operations & Compliance',
+      'Strategy & Finance',
+      'General / Personal'
+    ];
+
+    const WORKSHOP_DATA = [
+      {
+        id: 'phase-1',
+        number: 1,
+        title: 'Intelligent Laziness',
+        subtitle: 'The DRAG Framework (D · R · A · G)',
+        duration: '25 min',
+        accent: 'amber',
+        mindset: 'Delegate capped-payoff Zone 1 busywork so you can obsess over Zone 2 judgment, taste, and relationships.',
+        facilitator: {
+          timing: '00:00 – 00:25 (5 min briefing + 17 min hands-on DRAG drills + 3 min debrief)',
+          talkingPoints: [
+            'Contrast Zone 1 (capped payoff) vs. Zone 2 (uncapped payoff). Introduce Herbert Simon’s "satisficing" principle.',
+            'Walk through DRAG: Drafting, Research, Analysis, Grunt Work. Every team wastes hours on these four buckets.'
+          ],
+          debrief: 'Which of the four DRAG tasks gave you the biggest time-save today, and what Zone 2 task will you reinvest that hour into?'
+        },
+        stages: [
+          {
+            id: '1a',
+            code: '1A',
+            badge: 'D — Drafting (AIM Protocol)',
+            title: 'Drafting: Actor, Input, Mission',
+            description: 'Break blank-page syndrome instantly by specifying who the AI is, what raw facts it has, and the exact deliverable.',
+            template: 'Act as {{actor}}.\nUse this input: {{input}}.\nYour mission is to produce: {{mission}}.',
+            fields: [
+              { key: 'actor', label: 'Actor (Role)', placeholder: 'e.g., Senior Project Manager writing to cross-functional leads', type: 'text' },
+              { key: 'input', label: 'Input (Raw Context / Notes)', placeholder: 'Paste bullet notes, dates, key facts, constraints...', type: 'textarea' },
+              { key: 'mission', label: 'Mission (Deliverable + Audience + Format)', placeholder: 'e.g., A crisp 1-page briefing email with bulleted action items', type: 'textarea' }
+            ],
+            weakPrompt: 'Write a launch email for our new campaign.',
+            whyStrong: 'Assigning an exact role, raw context, and deliverable format eliminates generic filler and cuts editing time dramatically.',
+            checks: [
+              'Assigned a specific, realistic role?',
+              'Provided concrete raw facts/constraints?',
+              'Defined the exact audience and format?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                actor: 'Regional Sales Enablement Manager',
+                input: 'Launching a Q3 seasonal bundle promotion: 15% discount on orders over 20 units, window 1–31 July, goal is 200 participating accounts, display photo submission required every Friday.',
+                mission: 'a crisp 1-page field sales briefing email with bulleted targets, key dates, and a 2-line pitch script.'
+              },
+              'Operations & Compliance': {
+                actor: 'Plant Operations Lead',
+                input: 'Updated quarterly preventive maintenance schedule for Packaging Lines 1–3. Line 2 goes offline Saturday 08:00–14:00. Safety lockout checklist must be signed before restart.',
+                mission: 'a clear shift-handover notice for floor supervisors highlighting downtime windows and sign-off requirements.'
+              },
+              'Strategy & Finance': {
+                actor: 'FP&A Business Partner',
+                input: 'Q2 department budget variance: Marketing overspent by 8% due to trade events; Logistics saved 5% from route consolidation; overall EBITDA remains on target.',
+                mission: 'a concise 150-word executive summary email for the CFO explaining the net variance and recommended Q3 adjustment.'
+              },
+              'General / Personal': {
+                actor: 'Clear, empathetic Executive Assistant',
+                input: 'Need to reschedule next Tuesday’s project sync to Thursday afternoon between 2:00 PM and 4:00 PM due to a conflicting client workshop; agenda remains unchanged.',
+                mission: 'a polite, brief email asking three stakeholders to confirm which Thursday slot works best.'
+              }
+            }
+          },
+          {
+            id: '1b',
+            code: '1B',
+            badge: 'R — Research',
+            title: 'Research: Deep Research & Synthesis',
+            description: 'Offload time-consuming information gathering and multi-angle synthesis into structured briefs.',
+            template: 'Conduct deep research on: {{topic}}.\nCover these specific sources/angles: {{angles}}.\nPresent your findings in this format: {{format}}.',
+            fields: [
+              { key: 'topic', label: 'Topic / Research Question', placeholder: 'e.g., Adoption drivers and risks of hybrid work policies in mid-sized firms', type: 'text' },
+              { key: 'angles', label: 'Sources / Angles to Cover', placeholder: 'e.g., customer trends, competitor moves, regulatory shifts, counter-arguments', type: 'textarea' },
+              { key: 'format', label: 'Required Output Format', placeholder: 'e.g., Executive table + top 3 takeaways + open questions to verify', type: 'textarea' }
+            ],
+            weakPrompt: 'Tell me about current market trends.',
+            whyStrong: 'Specifying angles and output structure prevents high-level Wikipedia summaries and forces balanced synthesis.',
+            checks: [
+              'Framed a specific research question?',
+              'Requested multiple angles or counter-evidence?',
+              'Specified a scannable output format?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                topic: 'B2B buyer friction in digital self-serve purchasing over the past 2 years',
+                angles: 'buyer preference shifts, common drop-off points in checkout/quoting, how top performers shorten sales cycles, and counter-evidence favoring human reps',
+                format: 'a comparison table of top 5 drivers, followed by 3 concrete recommendations for our sales funnel.'
+              },
+              'Operations & Compliance': {
+                topic: 'Best practices for reducing warehouse picking errors without heavy automation capex',
+                angles: 'barcode/process tweaks, training protocols, peak-season bottlenecks, and typical implementation timelines',
+                format: 'a ranked checklist ordered by lowest cost to highest impact, noting key risks per item.'
+              },
+              'Strategy & Finance': {
+                topic: 'Subscription vs. usage-based pricing trade-offs for mid-market software and services',
+                angles: 'revenue predictability, churn impact, customer perception, margin protection, and hybrid model examples',
+                format: 'a structured pros/cons matrix plus 3 diagnostic questions to decide which model fits best.'
+              },
+              'General / Personal': {
+                topic: 'Evidence-based habits for improving deep focus and sleep quality',
+                angles: 'circadian lighting, phone/notification hygiene, caffeine timing, and common myths debunked',
+                format: 'a concise 1-page action guide grouped by Morning, Workday, and Evening.'
+              }
+            }
+          },
+          {
+            id: '1c',
+            code: '1C',
+            badge: 'A — Analysis',
+            title: 'Analysis: First-Pass Unstructured Data',
+            description: 'Let AI surface patterns, clusters, and anomalies inside messy notes or feedback before you apply human judgment.',
+            template: 'Analyze this unstructured data/notes:\n{{data}}\n\nLook specifically for these patterns or anomalies: {{patterns}}.\nDeliver the result using this structure: {{structure}}.',
+            fields: [
+              { key: 'data', label: 'Data / Notes Type (paste sample or describe)', placeholder: 'Paste raw feedback, meeting notes, survey comments, or ticket logs...', type: 'textarea' },
+              { key: 'patterns', label: 'Specific Patterns / Anomalies to Look For', placeholder: 'e.g., recurring complaints, hidden root causes, contradictory feedback', type: 'textarea' },
+              { key: 'structure', label: 'Output Structure', placeholder: 'e.g., Grouped themes with frequency count, severity, and exact quotes', type: 'text' }
+            ],
+            weakPrompt: 'Summarize these meeting notes.',
+            whyStrong: 'Directing the AI to hunt for specific anomalies and recurring root causes yields diagnostic insight rather than a flat recap.',
+            checks: [
+              'Included concrete raw notes or clear data description?',
+              'Named specific patterns or anomalies to detect?',
+              'Asked for a structured analytical output?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                data: 'Sample of 12 recent lost-deal call notes: "price too high," "onboarding took too long," "competitor bundled reporting," "loved the product but IT stalled security review," "budget frozen until Q4."',
+                patterns: 'root-cause clusters (product vs. price vs. process), unexpected outliers, and issues we could fix in under 30 days',
+                structure: 'a prioritized table showing Theme, Count, Revenue Impact, and Suggested Fix.'
+              },
+              'Operations & Compliance': {
+                data: '30 days of downtime logs across 3 shifts mentioning late raw-material staging, label printer jams, unclear handover checklists, and minor calibration delays.',
+                patterns: 'recurring shift-specific spikes, preventable human-error patterns vs. equipment wear, and compounding delays',
+                structure: 'Top 3 Root Causes with estimated lost-hour impact and recommended immediate audit checks.'
+              },
+              'Strategy & Finance': {
+                data: 'Raw notes from 6 quarterly vendor review emails citing fuel surcharges, delayed invoicing, inconsistent rebate calculations, and extended lead times.',
+                patterns: 'hidden cost creep, contract-term gaps, and early warning signs of supplier distress',
+                structure: 'a Risk & Opportunity summary split into Immediate Actions (30 days) and Renewal Negotiation Points.'
+              },
+              'General / Personal': {
+                data: 'My messy list of 15 unfinished tasks and calendar notes from the past two weeks.',
+                patterns: 'which tasks are low-leverage busywork (Zone 1) vs. high-leverage goals (Zone 2), and recurring blockers',
+                structure: 'a 2x2 priority matrix (Delegate/Drop, Schedule, Quick Win, Deep Focus).'
+              }
+            }
+          },
+          {
+            id: '1d',
+            code: '1D',
+            badge: 'G — Grunt Work',
+            title: 'Grunt Work: Reformat, Clean, Translate, Tabulate',
+            description: 'Hand off repetitive mechanical formatting and data cleanup to AI with strict transformation rules.',
+            template: 'Transform this raw messy input:\n{{raw}}\n\nFollow these exact transformation rules: {{rules}}.\nOutput strictly as: {{outputFormat}}.',
+            fields: [
+              { key: 'raw', label: 'Raw Messy Input', placeholder: 'Paste unstructured lines, email threads, rough lists, or unformatted numbers...', type: 'textarea' },
+              { key: 'rules', label: 'Exact Transformation Rules', placeholder: 'e.g., Standardize dates to YYYY-MM-DD, remove duplicates, flag missing fields as TBD', type: 'textarea' },
+              { key: 'outputFormat', label: 'Target Output Format', placeholder: 'e.g., Clean Markdown table, JSON array, CSV, or bulleted checklist', type: 'text' }
+            ],
+            weakPrompt: 'Clean this list up for me.',
+            whyStrong: 'Explicit transformation rules ensure zero manual cleanup afterward and keep formatting 100% consistent.',
+            checks: [
+              'Included the raw messy input?',
+              'Wrote unambiguous cleanup/mapping rules?',
+              'Specified the exact target format (table/JSON/CSV)?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                raw: 'Acme Corp - john doe - 555-0192 - interested in enterprise; beta llc / sara / needs pricing by fri; acme corp (duplicate) - Q3.',
+                rules: 'Remove duplicates, capitalize names properly, extract Company, Contact, Next Action, and Deadline. Mark missing items as TBD.',
+                outputFormat: 'a clean Markdown table ready to paste into a CRM tracker.'
+              },
+              'Operations & Compliance': {
+                raw: 'SOP step notes: check valve 4b first, log temp b4 8am, if >8C call supervisor, wear gloves + goggles, submit sheet end of shift.',
+                rules: 'Rewrite in imperative numbered action steps, separate PPE requirements at the top, and bold any escalation trigger.',
+                outputFormat: 'a printable checklist table with Step #, Action, Check [ ], and Notes columns.'
+              },
+              'Strategy & Finance': {
+                raw: 'Travel: 420.50 usd (3/12); Software - $1,200 (Mar 15); Team lunch: $185.00; Misc courier 45.',
+                rules: 'Standardize dates to YYYY-MM-DD, categorize each line (Travel, SaaS, Meals, Logistics), and add a total sum row.',
+                outputFormat: 'a clean CSV block plus a summary table.'
+              },
+              'General / Personal': {
+                raw: 'Groceries + errands: milk, eggs, book dentist, oat milk, pay internet bill, spinach, reply to Alex about trip.',
+                rules: 'Separate shopping items from admin tasks, group groceries by aisle, and sort tasks by estimated time (<5 min vs. 15+ min).',
+                outputFormat: 'two clearly labeled bulleted checklists.'
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'phase-2',
+        number: 2,
+        title: 'The Intelligent Hill',
+        subtitle: 'Prompt Architecture (Camps 1–3)',
+        duration: '20 min',
+        accent: 'blue',
+        mindset: 'AI is a probability engine, not a calculator. Climb from vague zero-shot questions to grounded, structured prompts.',
+        facilitator: {
+          timing: '00:25 – 00:45 (4 min briefing + 13 min hill climbing + 3 min debrief)',
+          talkingPoints: [
+            'Remind participants: calculators are deterministic; LLMs are probabilistic. Examples shrink the error space.',
+            'Highlight Camp 3’s golden rule: forbid immediate rewriting so the AI shows its reasoning first.'
+          ],
+          debrief: 'How did the output change when you asked the AI to explain patterns BEFORE writing or forbidden it from editing?'
+        },
+        stages: [
+          {
+            id: '2a',
+            code: '2A',
+            badge: 'Camp 1 — One-Shot',
+            title: 'One-Shot Prompting (Single Style Anchor)',
+            description: 'Anchor the model’s structure, tone, and length using one concrete reference example.',
+            template: 'Complete this task: {{task}}.\nUse this single reference sample strictly as your style, tone, and formatting guide:\n{{sample}}\n\nAdditional constraints: {{constraints}}.',
+            fields: [
+              { key: 'task', label: 'Task / Topic', placeholder: 'e.g., Write an internal announcement about our new flexible meeting policy', type: 'text' },
+              { key: 'sample', label: 'Paste 1 Reference Sample', placeholder: 'Paste one strong past example to mirror...', type: 'textarea' },
+              { key: 'constraints', label: 'Constraints', placeholder: 'e.g., Under 120 words, no corporate jargon, end with one clear next step', type: 'text' }
+            ],
+            weakPrompt: 'Write a LinkedIn post about remote work.',
+            whyStrong: 'One strong anchor prevents the AI from defaulting to bland, cliché internet prose.',
+            checks: [
+              'Included a real reference sample?',
+              'Stated clear word/tone constraints?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                task: 'Write a short LinkedIn post sharing how our team cut client onboarding time by 30%.',
+                sample: 'Most teams blame slow growth on leads. Last quarter we looked at onboarding instead. We removed 2 unnecessary approval steps. Result: faster time-to-value and happier buyers. What bottleneck are you removing next?',
+                constraints: 'Under 80 words, short punchy lines, zero emojis, end with an open question.'
+              },
+              'Operations & Compliance': {
+                task: 'Draft a quick safety reminder about proper pallet stacking height.',
+                sample: 'SAFETY FOCUS: Forklift Blind Spots | Rule: Stop & honk at every intersection | Why: Prevents near-misses during peak shifts | Check: Confirm mirrors are clean before starting.',
+                constraints: 'Mirror the exact 4-part pipe-separated scannable format for shift noticeboards.'
+              },
+              'Strategy & Finance': {
+                task: 'Summarize our Q3 cost-optimization initiative for department heads.',
+                sample: 'INITIATIVE: Vendor Consolidation | Target: -6% annual spend | Action: Combine overlapping SaaS licenses by 30 Jun | Owner: Procurement + Dept Leads.',
+                constraints: 'Keep to 4 compact lines matching the exact template above.'
+              },
+              'General / Personal': {
+                task: 'Write a polite follow-up note after a networking coffee chat.',
+                sample: 'Great catching up today, Maya! I loved hearing your take on product roadmaps. As promised, here is the article we discussed. Would be happy to reconnect next month.',
+                constraints: 'Warm, natural tone, under 60 words, no fluff.'
+              }
+            }
+          },
+          {
+            id: '2b',
+            code: '2B',
+            badge: 'Camp 2 — Few-Shot + Pattern Check',
+            title: 'Few-Shot Prompting + Pattern Extraction',
+            description: 'Supply 3+ historical examples and make the AI articulate your voice patterns before generating.',
+            template: 'Here are 3+ examples of my previous work:\n{{examples}}\n\nStep 1 (Pattern Check): {{patternInstruction}}\nStep 2 (New Topic): After I approve the patterns, draft a new piece on: {{newTopic}}.',
+            fields: [
+              { key: 'examples', label: 'Describe / Paste 3+ Past Examples', placeholder: 'Paste 3 concise samples showing your authentic voice/structure...', type: 'textarea' },
+              { key: 'patternInstruction', label: 'Pattern-Extraction Instruction', placeholder: 'e.g., List the 4 defining patterns in tone, pacing, structure, and CTA. Wait for my go-ahead.', type: 'textarea' },
+              { key: 'newTopic', label: 'New Topic to Write After Approval', placeholder: 'e.g., Announcing a quarterly team milestone', type: 'text' }
+            ],
+            weakPrompt: 'Write a presentation in my style about AI strategy.',
+            whyStrong: 'Verifying the AI’s pattern summary BEFORE generation locks in your voice and catches misreads early.',
+            checks: [
+              'Included 3 or more examples?',
+              'Instructed the AI to pause and list patterns first?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                examples: '1) Customer Story A: Problem -> Single Metric -> Quote. 2) Story B: Frustration -> Fast Fix -> 3x ROI. 3) Story C: Legacy pain -> New workflow -> 40% saved.',
+                patternInstruction: 'Before writing anything new, list the 4 structural and tonal rules you detect across these examples. Pause and wait for my confirmation.',
+                newTopic: 'How a mid-sized client automated weekly reporting in 2 weeks'
+              },
+              'Operations & Compliance': {
+                examples: 'Three past quarterly audit summary memos: each opens with Overall Status (Green/Amber/Red), lists Top 3 Findings in a table, and closes with Owner + Due Date.',
+                patternInstruction: 'Extract the formatting, brevity, and escalation-language patterns you see across these 3 memos before drafting.',
+                newTopic: 'Q3 Supplier Quality Audit Summary'
+              },
+              'Strategy & Finance': {
+                examples: 'Three past board update slides: Headline = takeaway metric, Body = 3 concise bullets max, Footer = exact decision requested.',
+                patternInstruction: 'Articulate the common framing, phrasing, and brevity patterns you see in these slides, then wait for approval.',
+                newTopic: 'Proposal to reallocate 10% of budget toward automation'
+              },
+              'General / Personal': {
+                examples: 'Three short book notes I wrote: Core Thesis (1 line), Surprising Idea (2 lines), How I’ll Apply It (1 bullet).',
+                patternInstruction: 'Describe the exact style and voice rules from these 3 notes first, then wait for my go-ahead.',
+                newTopic: 'My takeaways from a recent podcast on habit formation'
+              }
+            }
+          },
+          {
+            id: '2c',
+            code: '2C',
+            badge: 'Camp 3 — Chain-of-Thought',
+            title: 'Chain-of-Thought Critique (No Edits First)',
+            description: 'Force the AI to slow down, expose structural flaws, and show its exact reasoning before touching your draft.',
+            template: 'Draft / Report context:\n{{draft}}\n\nDiagnostic focus: {{focus}}\n\nStrict rule: {{instruction}}',
+            fields: [
+              { key: 'draft', label: 'Draft / Report Context', placeholder: 'Paste draft memo, proposal, or report section...', type: 'textarea' },
+              { key: 'focus', label: 'Diagnostic Focus', placeholder: 'e.g., List the top 3 most impactful flaws in logic, evidence, or clarity', type: 'textarea' },
+              { key: 'instruction', label: 'No-Rewrite / Reasoning Instruction', placeholder: 'e.g., Do not rewrite yet. Explain why each flaw matters, propose fixes, and show your step-by-step reasoning.', type: 'textarea' }
+            ],
+            weakPrompt: 'Improve this report and make it sound better.',
+            whyStrong: 'Forbidding instant edits prevents polishing flawed ideas and builds your own diagnostic judgment.',
+            checks: [
+              'Explicitly forbade immediate rewriting?',
+              'Requested step-by-step reasoning for each point?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                draft: 'Proposal to increase paid social spend by 40% next quarter based on high click-through rates from last month, without conversion or retention cohort data.',
+                focus: 'Identify the top 3 gaps that could cause leadership to reject this budget request.',
+                instruction: 'Do NOT rewrite this proposal yet. Explain why each flaw weakens the business case, propose how to fix it, and show your step-by-step reasoning.'
+              },
+              'Operations & Compliance': {
+                draft: 'Draft policy allowing remote approval of minor supplier spec changes via email without updating the central change-control log until month-end.',
+                focus: 'List the top 3 audit, traceability, and operational failure risks in this draft.',
+                instruction: 'Do NOT edit the policy yet. Analyze each risk step by step, explain the worst-case failure mode, and suggest specific safeguards.'
+              },
+              'Strategy & Finance': {
+                draft: 'Expansion memo projecting 25% revenue growth in Year 1 using optimistic market averages and omitting working-capital ramp costs.',
+                focus: 'Identify the top 3 financial or strategic blind spots in these assumptions.',
+                instruction: 'Do NOT rewrite the memo yet. Think step by step, show your reasoning for each critique, and tell me what missing evidence would fix it.'
+              },
+              'General / Personal': {
+                draft: 'Draft career-transition plan aiming to switch industries in 90 days by sending 50 generic applications per week.',
+                focus: 'Identify the top 3 strategic weaknesses in this plan.',
+                instruction: 'Do NOT rewrite my plan yet. Walk through your reasoning step by step, explain why each weakness lowers odds of success, and suggest better alternatives.'
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'phase-3',
+        number: 3,
+        title: 'The Intelligent Gym',
+        subtitle: 'Coaching & Progressive Overload',
+        duration: '25 min',
+        accent: 'emerald',
+        mindset: 'Remove friction for information tasks; add friction for transformation tasks. Treat AI as a gym spotter.',
+        facilitator: {
+          timing: '00:45 – 01:10 (5 min briefing + 17 min active coaching + 3 min debrief)',
+          talkingPoints: [
+            'Zero gravity weakens astronauts’ muscles; effortless AI answers weaken human thinking. Add deliberate friction when mastery matters.',
+            'Remind learners to answer the quiz out loud or in text BEFORE asking for the next tier.'
+          ],
+          debrief: 'At which overload level (1, 2, 3, or 4) did you hit your first real knowledge gap?'
+        },
+        stages: [
+          {
+            id: '3a',
+            code: '3A',
+            badge: 'Simplification Loop',
+            title: 'First-Principles + Iterative Simplification',
+            description: 'Strip away jargon and run 3× simplification loops until the core mechanism is crystal clear.',
+            template: 'Complex concept / standard: {{concept}}\n\nStep 1 (First Principles): {{firstPrinciples}}\nStep 2 (3× Simplification Loop): {{simplify}}',
+            fields: [
+              { key: 'concept', label: 'Complex Concept / Standard', placeholder: 'e.g., Unit economics, ISO compliance, OAuth authentication, Bayesian probability...', type: 'text' },
+              { key: 'firstPrinciples', label: 'Initial First-Principles Prompt', placeholder: 'e.g., Break this down to its 3 most fundamental questions and core mechanics.', type: 'textarea' },
+              { key: 'simplify', label: '3× Simplification Follow-up', placeholder: 'e.g., Repeat 3 times: Explain it like I am 10 years old using an everyday analogy.', type: 'textarea' }
+            ],
+            weakPrompt: 'Give me a quick summary of this topic.',
+            whyStrong: 'Iterative simplification forces genuine mental models instead of memorizing fancy words you cannot defend.',
+            checks: [
+              'Asked for core first-principles mechanics?',
+              'Committed to repeating "explain like I’m 10" 3×?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                concept: 'Customer Lifetime Value (LTV) to Customer Acquisition Cost (CAC) ratio',
+                firstPrinciples: 'Explain from first principles what LTV:CAC actually measures and the 3 core questions a sales leader must answer to improve it.',
+                simplify: 'Simplify that explanation 3 times in a row until you explain it to me like I am 10 years old running a neighborhood lemonade stand.'
+              },
+              'Operations & Compliance': {
+                concept: 'Overall Equipment Effectiveness (OEE) and bottleneck theory',
+                firstPrinciples: 'Decompose OEE (Availability, Performance, Quality) from first principles. What are the 3 most basic questions a floor lead needs to know?',
+                simplify: 'Simplify that 3 times in a row using a kitchen cooking analogy suitable for a 10-year-old.'
+              },
+              'Strategy & Finance': {
+                concept: 'Working capital cycle and cash conversion vs. net profit',
+                firstPrinciples: 'Explain from first principles why a profitable company can still run out of cash. List the 3 levers that control it.',
+                simplify: 'Simplify it 3 times in a row until a 10-year-old could understand it using allowance and toy-store credit.'
+              },
+              'General / Personal': {
+                concept: 'Compound interest and opportunity cost in everyday decisions',
+                firstPrinciples: 'Break down opportunity cost and compounding from first principles. What are the 3 key questions to evaluate any big decision?',
+                simplify: 'Simplify that 3 times in a row using a simple everyday analogy a 10-year-old immediately grasps.'
+              }
+            }
+          },
+          {
+            id: '3b',
+            code: '3B',
+            badge: '4-Level Spotter Quiz',
+            title: '4-Level Progressive Overload Quiz',
+            description: 'Paste what you studied and tell AI to quiz you one question at a time across four escalating tiers.',
+            template: 'Concept / SOP Notes:\n{{notes}}\n\nQuiz me ONE question at a time and grade my answer strictly before advancing:\n- Level 1 (High School Recall): {{lvl1}}\n- Level 2 (College Application): {{lvl2}}\n- Level 3 (Executive Interview Grill): {{lvl3}}\n- Level 4 (Irate Skeptical Boss): {{lvl4}}',
+            fields: [
+              { key: 'notes', label: 'Concept / SOP Notes', placeholder: 'Paste the material you want to master...', type: 'textarea' },
+              { key: 'lvl1', label: 'Level 1 (High School Recall)', placeholder: 'e.g., Basic definitions and core steps', type: 'text' },
+              { key: 'lvl2', label: 'Level 2 (College Application)', placeholder: 'e.g., Apply concepts to a realistic scenario', type: 'text' },
+              { key: 'lvl3', label: 'Level 3 (Executive Interview Grill)', placeholder: 'e.g., Trade-offs, prioritization, defending decisions', type: 'text' },
+              { key: 'lvl4', label: 'Level 4 (Irate Skeptical Boss)', placeholder: 'e.g., Hostile challenge assuming I am unprepared', type: 'text' }
+            ],
+            weakPrompt: 'Ask me 5 multiple-choice questions about this.',
+            whyStrong: 'Progressive overload exposes shallow knowledge safely in private before high-stakes rooms test you.',
+            checks: [
+              'Instructed the AI to ask ONE question at a time?',
+              'Included Level 4 adversarial stress-testing?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                notes: 'New enterprise pricing tier rules: 10% max rep discount, mandatory annual billing above 50 seats, legal review required for custom SLAs.',
+                lvl1: 'Recall the exact discount cap and billing terms.',
+                lvl2: 'A prospect wants 15% off with monthly billing—walk through your response.',
+                lvl3: 'Defend why holding pricing discipline protects long-term margin.',
+                lvl4: 'Challenge me like an impatient VP of Sales demanding to know why I’m risking losing the quarter’s biggest deal.'
+              },
+              'Operations & Compliance': {
+                notes: 'Incident escalation SOP: contain issue within 15 min, notify shift lead, log root cause, isolate affected batch, never restart until QA signs off.',
+                lvl1: 'List the exact first 3 steps of containment.',
+                lvl2: 'Connect an isolated defect scenario to batch traceability.',
+                lvl3: 'Explain how you balance urgent delivery deadlines with strict QA hold rules.',
+                lvl4: 'Grill me like a furious plant director asking why the line has been down for 40 minutes.'
+              },
+              'Strategy & Finance': {
+                notes: 'Capital allocation framework: Tier 1 projects require <18 month payback; Tier 2 strategic bets need documented risk mitigation and quarterly milestones.',
+                lvl1: 'State the payback threshold and milestone rules.',
+                lvl2: 'Compare two competing projects with different cash profiles.',
+                lvl3: 'Interview me as CFO asking how I would kill an underperforming initiative.',
+                lvl4: 'Attack my assumptions like a skeptical board member who thinks our forecasts are inflated.'
+              },
+              'General / Personal': {
+                notes: 'Conflict resolution framework: state facts neutrally, separate intent from impact, ask open curiosity questions, agree on next observable behavior.',
+                lvl1: 'Recall the 4 steps of the framework.',
+                lvl2: 'Apply it to a tense disagreement over missed deadlines.',
+                lvl3: 'Coach me through handling a defensive peer in a leadership meeting.',
+                lvl4: 'Role-play an angry stakeholder interrupting me and rejecting my explanation.'
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'phase-4',
+        number: 4,
+        title: 'The Intelligent Fool & Edgewise Analysis',
+        subtitle: 'Multi-Role Agents · Stress-Test · Blind-Spot Audit',
+        duration: '20 min',
+        accent: 'rose',
+        mindset: 'Use AI as a judgment-free sandbox and multi-role adversarial sparring partner to expose blind spots and edge cases.',
+        facilitator: {
+          timing: '01:10 – 01:30 (4 min briefing + 13 min edgewise drills + 3 min wrap-up)',
+          talkingPoints: [
+            'Edgewise analysis means looking at decisions sideways—never trusting a single cheerful AI response.',
+            'Pair the Beginner’s Mind sandbox with adversarial pressure to build genuine strategic confidence.'
+          ],
+          debrief: 'What was the single sharpest blind spot or edge case the AI uncovered that you had not considered?'
+        },
+        stages: [
+          {
+            id: '4a',
+            code: '4A',
+            badge: 'Camp 4 — Multi-Role Agent',
+            title: 'Multi-Role Agentic Workflow',
+            description: 'Chain three distinct specialist personas sequentially inside a single prompt to eliminate tunnel vision.',
+            template: 'Act sequentially as three specialized roles regarding: {{topic}}\n\n1. Role 1 — Researcher: {{role1}}\n2. Role 2 — Skeptical Analyst: {{role2}}\n3. Role 3 — Executive Editor / Copywriter: {{role3}}',
+            fields: [
+              { key: 'topic', label: 'Topic / Decision', placeholder: 'e.g., Launching a new tiered service offering next quarter', type: 'textarea' },
+              { key: 'role1', label: 'Role 1 (Researcher)', placeholder: 'e.g., Gather competing trends, user objections, and counter-evidence', type: 'textarea' },
+              { key: 'role2', label: 'Role 2 (Skeptical Analyst)', placeholder: 'e.g., Cross-reference findings to isolate the 3 biggest hidden risks/edge cases', type: 'textarea' },
+              { key: 'role3', label: 'Role 3 (Executive Editor / Copywriter)', placeholder: 'e.g., Synthesize into a crisp 1-page decision memo', type: 'textarea' }
+            ],
+            weakPrompt: 'Give me pros and cons of this decision.',
+            whyStrong: 'Sequencing specialized roles separates evidence gathering from skeptical evaluation and crisp communication.',
+            checks: [
+              'Defined all 3 sequential roles clearly?',
+              'Gave Role 2 an explicitly skeptical mandate?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                topic: 'Launching a self-serve freemium tier alongside our core enterprise product',
+                role1: 'Map buyer adoption trends, freemium conversion benchmarks, and support-load realities.',
+                role2: 'Cross-reference those against our current sales model to isolate 3 edgewise risks (cannibalization, support drain, brand dilution).',
+                role3: 'Synthesize into a sharp 1-page executive brief with clear go/no-go guardrails.'
+              },
+              'Operations & Compliance': {
+                topic: 'Consolidating two regional warehouses into a single centralized hub',
+                role1: 'Gather transit-time impacts, carrier reliability risks, and inventory-buffering factors.',
+                role2: 'Isolate the 3 biggest hidden failure modes during peak demand or extreme weather disruptions.',
+                role3: 'Draft a concise 1-page operational risk memo for leadership sign-off.'
+              },
+              'Strategy & Finance': {
+                topic: 'Acquiring a smaller competitor vs. building the capability in-house',
+                role1: 'Outline integration failure drivers, build-vs-buy timelines, and talent-retention benchmarks.',
+                role2: 'Stress-test our assumptions to surface the 3 largest value-destruction risks.',
+                role3: 'Deliver a balanced 1-page board memo comparing both options side by side.'
+              },
+              'General / Personal': {
+                topic: 'Deciding whether to accept a higher-paying role requiring full relocation',
+                role1: 'List objective factors across career trajectory, cost of living, and lifestyle trade-offs.',
+                role2: 'Play devil’s advocate to uncover 3 hidden regrets or blind spots I might overlook.',
+                role3: 'Summarize into a crisp 1-page personal decision scorecard.'
+              }
+            }
+          },
+          {
+            id: '4b',
+            code: '4B',
+            badge: 'Adversarial Stress-Test',
+            title: 'Edgewise Adversarial Stress-Test',
+            description: 'Invite a hostile, skeptical stakeholder to tear into your weakest assumptions one question at a time.',
+            template: 'Review this proposal/plan:\n{{proposal}}\n\nAdopt the persona of a hostile, skeptical {{persona}}.\nAttack these specific assumptions and edge cases: {{assumptions}}.\nAsk ONE brutal question at a time and wait for my defense before moving to the next gap.',
+            fields: [
+              { key: 'proposal', label: 'Proposal / Plan', placeholder: 'Briefly describe the plan you want stress-tested...', type: 'textarea' },
+              { key: 'persona', label: 'Hostile Stakeholder Persona', placeholder: 'e.g., Skeptical CFO / Unconvinced Customer / Tough Board Director', type: 'text' },
+              { key: 'assumptions', label: 'Specific Assumptions / Edge Cases to Attack', placeholder: 'e.g., timeline realism, adoption rate, hidden costs, worst-case failure mode', type: 'textarea' }
+            ],
+            weakPrompt: 'Does my plan look good? Any feedback?',
+            whyStrong: 'AI naturally leans polite and agreeable. Explicitly demanding adversarial pushback breaks sycophancy.',
+            checks: [
+              'Specified a tough, realistic stakeholder persona?',
+              'Told AI to wait for your defense after each question?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                proposal: 'Reallocating 50% of outbound SDR budget into inbound content webinars starting next month.',
+                persona: 'Skeptical Chief Revenue Officer who expects immediate pipeline coverage',
+                assumptions: 'lag time to qualified pipeline, webinar drop-off rates, and risk of starving this quarter’s quota.'
+              },
+              'Operations & Compliance': {
+                proposal: 'Moving from daily manual quality checks to automated sampling twice per shift.',
+                persona: 'Demanding External Regulatory Auditor',
+                assumptions: 'sensor calibration drift, silent defect streaks between samples, and accountability gaps.'
+              },
+              'Strategy & Finance': {
+                proposal: 'Raising prices by 12% across all existing legacy customers next quarter.',
+                persona: 'Furious Key Account Director worried about churn',
+                assumptions: 'competitor poaching, contract lock-in loopholes, and net revenue impact if 15% of accounts churn.'
+              },
+              'General / Personal': {
+                proposal: 'Launching a side consulting project while keeping my full-time role.',
+                persona: 'Brutally honest Mentor',
+                assumptions: 'energy/burnout limits, employer conflict-of-interest clauses, and unrealistic early client acquisition.'
+              }
+            }
+          },
+          {
+            id: '4c',
+            code: '4C',
+            badge: 'Intelligent Fool',
+            title: 'Beginner’s Mind Blind-Spot Audit',
+            description: 'Use AI as a private, judgment-free sandbox to ask the foundational questions everyone assumes you already know.',
+            template: 'Topic everyone assumes I already know: {{topic}}\n\nPlease answer these honest, foundational questions without jargon or judgment:\n{{questions}}\n\nDesired analogies / checkpoints to verify my understanding: {{checkpoints}}',
+            fields: [
+              { key: 'topic', label: 'Topic Everyone Assumes I Know', placeholder: 'e.g., How enterprise SaaS renewals, APIs, or balance sheets really work', type: 'text' },
+              { key: 'questions', label: 'Honest Questions I’m Afraid to Ask', placeholder: 'List 2–3 raw, unvarnished questions...', type: 'textarea' },
+              { key: 'checkpoints', label: 'Desired Analogies / Checkpoints', placeholder: 'e.g., Use everyday analogies + give me 2 quick questions to confirm I truly get it', type: 'textarea' }
+            ],
+            weakPrompt: 'Explain this advanced concept to me at a high level.',
+            whyStrong: 'Admitting blind spots in private lets you shift from "know-it-all" to "learn-it-all" with zero ego penalty.',
+            checks: [
+              'Asked genuinely honest, unvarnished questions?',
+              'Requested checkpoints to verify understanding?'
+            ],
+            examples: {
+              'Marketing & Sales': {
+                topic: 'How attribution modeling actually works behind the scenes',
+                questions: 'Why do Google Analytics and our CRM always report different conversion numbers? Which attribution model is actually least misleading for long B2B cycles?',
+                checkpoints: 'Use a sports-team-assist analogy, then give me 2 quick scenarios to test if I can pick the right model.'
+              },
+              'Operations & Compliance': {
+                topic: 'How statistical process control (SPC) charts really detect trouble early',
+                questions: 'What is the real difference between normal random variation and a true warning signal? Why can’t we just look at daily averages?',
+                checkpoints: 'Use a daily commute time analogy, then ask me 2 simple checkpoint questions.'
+              },
+              'Strategy & Finance': {
+                topic: 'EBITDA vs. Free Cash Flow in executive conversations',
+                questions: 'Why do leaders obsess over EBITDA if it ignores real cash expenses? When can a high-EBITDA company still be in trouble?',
+                checkpoints: 'Explain with a small-business bakery analogy, then give me 2 quick comprehension checks.'
+              },
+              'General / Personal': {
+                topic: 'How large language models actually generate answers and why they hallucinate',
+                questions: 'If AI doesn’t truly "understand" facts, why does it sound so confident when it’s wrong? When should I never trust its output?',
+                checkpoints: 'Use an autocomplete / improv-actor analogy, then summarize 3 practical verification habits.'
+              }
+            }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. PERSISTED APPLICATION STATE
+    // =========================================================================
+    const STORAGE_KEY = 'think_stronger_ai_workshop_v2';
+
+    let state = {
+      activeTab: 'phase-1',
+      domain: 'Marketing & Sales',
+      facilitatorMode: false,
+      completedStages: {},  // { '1a': true }
+      fieldValues: {},      // { '1a': { actor: '...', ... } }
+      checks: {},           // { '1a': { 0: true, 1: false } }
+      notes: {},            // { '1a': '...' }
+      openCompare: {}       // { '1a': true }
+    };
+
+    let timerSeconds = 90 * 60;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {
+        console.warn('localStorage load failed:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITIES & HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'success' ? 'bg-slate-900' : 'bg-rose-600';
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-white ${color}`;
+      el.innerHTML = `
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>${escapeHtml(msg)}</span>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2200);
+    }
+
+    function copyText(text, successMsg = 'Prompt copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Could not copy automatically', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function findStage(stageId) {
+      for (const p of WORKSHOP_DATA) {
+        const s = p.stages.find(st => st.id === stageId);
+        if (s) return s;
+      }
+      return null;
+    }
+
+    function assemblePrompt(stage) {
+      const vals = state.fieldValues[stage.id] || {};
+      return stage.template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+        const v = (vals[key] || '').trim();
+        return v ? v : `[${key}]`;
+      });
+    }
+
+    function getTotalStages() {
+      return WORKSHOP_DATA.reduce((sum, p) => sum + p.stages.length, 0);
+    }
+
+    function getCompletedCount() {
+      return Object.values(state.completedStages).filter(Boolean).length;
+    }
+
+    function getPhaseProgress(phase) {
+      const total = phase.stages.length;
+      const done = phase.stages.filter(s => state.completedStages[s.id]).length;
+      return { done, total, pct: Math.round((done / total) * 100) };
+    }
+
+    function getAccentClasses(accent) {
+      const map = {
+        amber: {
+          pill: 'bg-amber-100 text-amber-800',
+          solid: 'bg-amber-500 text-white',
+          border: 'border-amber-200',
+          soft: 'bg-amber-50/70'
+        },
+        blue: {
+          pill: 'bg-blue-100 text-blue-800',
+          solid: 'bg-blue-600 text-white',
+          border: 'border-blue-200',
+          soft: 'bg-blue-50/70'
+        },
+        emerald: {
+          pill: 'bg-emerald-100 text-emerald-800',
+          solid: 'bg-emerald-600 text-white',
+          border: 'border-emerald-200',
+          soft: 'bg-emerald-50/70'
+        },
+        rose: {
+          pill: 'bg-rose-100 text-rose-800',
+          solid: 'bg-rose-600 text-white',
+          border: 'border-rose-200',
+          soft: 'bg-rose-50/70'
+        }
+      };
+      return map[accent] || map.blue;
+    }
+
+    // =========================================================================
+    // 4. TIMER FUNCTIONS
+    // =========================================================================
+    function updateTimerUI() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      const el = document.getElementById('timer-display');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (el) el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (btn) btn.textContent = timerRunning ? 'Pause' : 'Start';
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      } else {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            updateTimerUI();
+            showToast('90-minute workshop timer finished!');
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 90 * 60;
+      updateTimerUI();
+    }
+
+    // =========================================================================
+    // 5. EVENT HANDLERS
+    // =========================================================================
+    function selectTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderNav();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeDomain(domain) {
+      state.domain = domain;
+      saveState();
+      showToast(`Sample domain set to: ${domain}`);
+    }
+
+    function toggleFacilitatorMode() {
+      state.facilitatorMode = !state.facilitatorMode;
+      saveState();
+      updateFacilitatorToggleUI();
+      renderMain();
+    }
+
+    function updateFacilitatorToggleUI() {
+      const btn = document.getElementById('facilitator-toggle-btn');
+      const dot = document.getElementById('facilitator-dot');
+      const lbl = document.getElementById('facilitator-label');
+      if (!btn || !dot || !lbl) return;
+      if (state.facilitatorMode) {
+        btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-amber-100 border-amber-300 text-amber-900';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 transition';
+        lbl.textContent = 'ON';
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-white border-slate-200 text-slate-600 hover:bg-amber-50';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 transition';
+        lbl.textContent = 'OFF';
+      }
+    }
+
+    function updateField(stageId, key, val) {
+      if (!state.fieldValues[stageId]) state.fieldValues[stageId] = {};
+      state.fieldValues[stageId][key] = val;
+      saveState();
+      const st = findStage(stageId);
+      const pre = document.getElementById(`preview-${stageId}`);
+      if (st && pre) pre.textContent = assemblePrompt(st);
+    }
+
+    function loadSampleExample(stageId) {
+      const st = findStage(stageId);
+      if (!st) return;
+      const sample = st.examples[state.domain] || st.examples[DOMAINS[0]];
+      state.fieldValues[stageId] = { ...sample };
+      saveState();
+      renderMain();
+      showToast(`Loaded "${state.domain}" sample`);
+    }
+
+    function clearStageFields(stageId) {
+      state.fieldValues[stageId] = {};
+      saveState();
+      renderMain();
+      showToast('Cleared fields for your own task');
+    }
+
+    function copyStagePrompt(stageId) {
+      const st = findStage(stageId);
+      if (!st) return;
+      copyText(assemblePrompt(st), 'Prompt copied!');
+    }
+
+    function toggleCheck(stageId, idx) {
+      if (!state.checks[stageId]) state.checks[stageId] = {};
+      state.checks[stageId][idx] = !state.checks[stageId][idx];
+      saveState();
+    }
+
+    function toggleCompare(stageId) {
+      state.openCompare[stageId] = !state.openCompare[stageId];
+      saveState();
+      renderMain();
+    }
+
+    function updateStageNote(stageId, val) {
+      state.notes[stageId] = val;
+      saveState();
+    }
+
+    function toggleStageComplete(stageId) {
+      state.completedStages[stageId] = !state.completedStages[stageId];
+      saveState();
+      updateProgressUI();
+      renderNav();
+      renderMain();
+      if (state.completedStages[stageId]) showToast('Stage marked complete!');
+    }
+
+    // Drawer & Modal Controls
+    function openLessonsDrawer() {
+      document.getElementById('lessons-drawer-overlay').classList.remove('hidden');
+    }
+    function closeLessonsDrawer() {
+      document.getElementById('lessons-drawer-overlay').classList.add('hidden');
+    }
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmResetWorkshop() {
+      state.completedStages = {};
+      state.fieldValues = {};
+      state.checks = {};
+      state.notes = {};
+      state.openCompare = {};
+      saveState();
+      closeResetModal();
+      updateProgressUI();
+      renderNav();
+      renderMain();
+      showToast('Workshop reset cleanly');
+    }
+
+    // Export / Copy All
+    function generateMarkdownSummary() {
+      const out = [];
+      out.push('# Think Stronger with AI: The 4-Part Intelligent Playbook');
+      out.push(`> From Asking to Edgewise Analysis — Laziness, Mastery, Critique, and Curiosity`);
+      out.push(`**Sample Domain:** ${state.domain} | **Progress:** ${getCompletedCount()} / ${getTotalStages()} stages completed`);
+      out.push('');
+      WORKSHOP_DATA.forEach(phase => {
+        out.push(`---`);
+        out.push(`## Phase ${phase.number}: ${phase.title} (${phase.duration})`);
+        out.push(`*${phase.mindset}*`);
+        out.push('');
+        phase.stages.forEach(st => {
+          const mark = state.completedStages[st.id] ? '[x]' : '[ ]';
+          out.push(`### ${mark} ${st.code}. ${st.title}`);
+          out.push('```text');
+          out.push(assemblePrompt(st));
+          out.push('```');
+          const note = (state.notes[st.id] || '').trim();
+          if (note) {
+            out.push(`**Reflection / Notes:** ${note}`);
+          }
+          out.push('');
+        });
+      });
+      return out.join('\n');
+    }
+
+    function copyAllPrompts() {
+      copyText(generateMarkdownSummary(), 'All prompts & notes copied!');
+    }
+
+    function exportSession() {
+      const blob = new Blob([generateMarkdownSummary()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'think-stronger-with-ai-workshop-summary.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported summary (.md)');
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function updateProgressUI() {
+      const done = getCompletedCount();
+      const total = getTotalStages();
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const bar = document.getElementById('overall-progress-bar');
+      const txt = document.getElementById('overall-progress-text');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${done} / ${total} stages completed`;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('phase-nav');
+      if (!nav) return;
+
+      nav.innerHTML = WORKSHOP_DATA.map(phase => {
+        const prog = getPhaseProgress(phase);
+        const isActive = state.activeTab === phase.id;
+        const isDone = prog.done === prog.total && prog.total > 0;
+        const acc = getAccentClasses(phase.accent);
+
+        return `
+          <button onclick="selectTab('${phase.id}')"
+            class="shrink-0 lg:w-full text-left p-3 rounded-2xl border transition flex items-start gap-3 ${
+              isActive
+                ? 'bg-white border-blue-400 shadow-sm ring-2 ring-blue-100'
+                : 'bg-white/75 border-slate-200 hover:bg-white hover:border-slate-300'
+            }">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
+              isDone ? 'bg-emerald-500 text-white' : isActive ? acc.solid : 'bg-slate-100 text-slate-600'
+            }">
+              ${isDone
+                ? `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+                : phase.number}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${phase.title}</span>
+                <span class="text-[10px] font-semibold text-slate-400 shrink-0">${phase.duration}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${phase.subtitle}</p>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-blue-500'} rounded-full transition-all" style="width:${prog.pct}%"></div>
+                </div>
+                <span class="text-[10px] font-semibold ${isDone ? 'text-emerald-600' : 'text-slate-400'}">${prog.done}/${prog.total}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStageCard(stage, phaseAccent) {
+      const vals = state.fieldValues[stage.id] || {};
+      const stageChecks = state.checks[stage.id] || {};
+      const isDone = !!state.completedStages[stage.id];
+      const compareOpen = !!state.openCompare[stage.id];
+      const noteVal = escapeHtml(state.notes[stage.id] || '');
+      const acc = getAccentClasses(phaseAccent);
+
+      const fieldsHtml = stage.fields.map(f => {
+        const val = escapeHtml(vals[f.key] || '');
+        if (f.type === 'textarea') {
+          return `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+              <textarea rows="2"
+                oninput="updateField('${stage.id}', '${f.key}', this.value)"
+                placeholder="${escapeHtml(f.placeholder)}"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition resize-y">${val}</textarea>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+            <input type="text" value="${val}"
+              oninput="updateField('${stage.id}', '${f.key}', this.value)"
+              placeholder="${escapeHtml(f.placeholder)}"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition" />
+          </div>
+        `;
+      }).join('');
+
+      const checksHtml = stage.checks.map((c, idx) => `
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" ${stageChecks[idx] ? 'checked' : ''}
+            onchange="toggleCheck('${stage.id}', ${idx})"
+            class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span>${escapeHtml(c)}</span>
+        </label>
+      `).join('');
+
+      return `
+        <article class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200'} shadow-sm overflow-hidden transition">
+          <!-- Stage Header -->
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${isDone ? 'bg-emerald-50/40' : 'bg-white'}">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${isDone ? 'bg-emerald-100 text-emerald-700' : acc.pill}">
+                  ${escapeHtml(stage.badge)}
+                </span>
+                ${isDone ? `<span class="text-xs font-semibold text-emerald-600 inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  Completed
+                </span>` : ''}
+              </div>
+              <h3 class="text-base font-bold text-slate-900">${escapeHtml(stage.code)}. ${escapeHtml(stage.title)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(stage.description)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="loadSampleExample('${stage.id}')"
+                class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition">
+                Load Sample Example
+              </button>
+              <button onclick="clearStageFields('${stage.id}')"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition">
+                Clear / My Own
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage Body -->
+          <div class="p-5 space-y-4">
+            <!-- Editable Builder Fields -->
+            <div class="grid grid-cols-1 gap-3">
+              ${fieldsHtml}
+            </div>
+
+            <!-- Live Assembled Prompt Box -->
+            <div class="rounded-xl bg-slate-900 text-slate-100 p-4 border border-slate-800">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Live Assembled Prompt</span>
+                <button onclick="copyStagePrompt('${stage.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  Copy Prompt
+                </button>
+              </div>
+              <pre id="preview-${stage.id}" class="font-mono text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words text-slate-100">${escapeHtml(assemblePrompt(stage))}</pre>
+            </div>
+
+            <!-- Collapsible Weak vs Strong Prompt Comparison -->
+            <div>
+              <button onclick="toggleCompare('${stage.id}')"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 transition">
+                <svg class="w-4 h-4 transition-transform ${compareOpen ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+                <span>${compareOpen ? 'Hide' : 'Show'} Weak Prompt vs. Strong Prompt</span>
+              </button>
+              ${compareOpen ? `
+                <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 block mb-1">Weak Zero-Shot Prompt</span>
+                    <p class="text-xs text-rose-950 font-mono">"${escapeHtml(stage.weakPrompt)}"</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-1">Why This Structured Pattern Wins</span>
+                    <p class="text-xs text-emerald-950 leading-relaxed">${escapeHtml(stage.whyStrong)}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Self-Check Checkboxes -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Quick Self-Check</p>
+              <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                ${checksHtml}
+              </div>
+            </div>
+
+            <!-- Auto-saved Reflection / AI Output Notes -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-slate-700">My Reflection / AI Output Notes</label>
+                <span class="text-[10px] text-slate-400">Auto-saved locally</span>
+              </div>
+              <textarea rows="2"
+                oninput="updateStageNote('${stage.id}', this.value)"
+                placeholder="Jot down what surprised you, what you refined, or a key takeaway from running this prompt..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition resize-y">${noteVal}</textarea>
+            </div>
+
+            <!-- Mark Stage Complete Footer -->
+            <div class="flex justify-end pt-1">
+              <button onclick="toggleStageComplete('${stage.id}')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+                  isDone
+                    ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300'
+                }">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>${isDone ? 'Stage Completed' : 'Mark Stage Complete'}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMain() {
+      const main = document.getElementById('main-content');
+      if (!main) return;
+
+      const idx = WORKSHOP_DATA.findIndex(p => p.id === state.activeTab);
+      const phase = WORKSHOP_DATA[idx] || WORKSHOP_DATA[0];
+      const prevPhase = WORKSHOP_DATA[idx - 1];
+      const nextPhase = WORKSHOP_DATA[idx + 1];
+      const acc = getAccentClasses(phase.accent);
+
+      const facilitatorBox = state.facilitatorMode ? `
+        <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold uppercase">Facilitator Guide</span>
+            <span class="text-xs font-semibold">${escapeHtml(phase.facilitator.timing)}</span>
+          </div>
+          <ul class="list-disc list-inside text-xs space-y-1 text-amber-900">
+            ${phase.facilitator.talkingPoints.map(tp => `<li>${escapeHtml(tp)}</li>`).join('')}
+          </ul>
+          <p class="text-xs pt-1 border-t border-amber-200">
+            <strong>Debrief Question:</strong> ${escapeHtml(phase.facilitator.debrief)}
+          </p>
+        </div>
+      ` : '';
+
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Phase Header Card -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-full ${acc.solid} text-xs font-bold">
+                Phase ${phase.number} of 4
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                ${escapeHtml(phase.duration)}
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
+                ${phase.stages.length} interactive stages
+              </span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              ${escapeHtml(phase.title)} &mdash; <span class="text-slate-600 font-semibold">${escapeHtml(phase.subtitle)}</span>
+            </h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(phase.mindset)}</p>
+            ${facilitatorBox}
+          </section>
+
+          <!-- Stage Cards -->
+          <div class="space-y-5">
+            ${phase.stages.map(s => renderStageCard(s, phase.accent)).join('')}
+          </div>
+
+          <!-- Footer Phase Navigation -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            ${prevPhase ? `
+              <button onclick="selectTab('${prevPhase.id}')"
+                class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                &larr; Phase ${prevPhase.number}: ${escapeHtml(prevPhase.title)}
+              </button>
+            ` : `<div></div>`}
+            ${nextPhase ? `
+              <button onclick="selectTab('${nextPhase.id}')"
+                class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                Next: Phase ${nextPhase.number}: ${escapeHtml(nextPhase.title)} &rarr;
+              </button>
+            ` : `
+              <button onclick="exportSession()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                Finish &amp; Export Summary (.md) &rarr;
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      const sel = document.getElementById('domain-select');
+      if (sel) sel.value = state.domain;
+      updateFacilitatorToggleUI();
+      updateTimerUI();
+      updateProgressUI();
+      renderNav();
+      renderMain();
+    });
+  </script>
+</body>
+</html>
