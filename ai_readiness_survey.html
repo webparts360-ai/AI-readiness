@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Six Ingredients for Enterprise AI Digital Maturity, AI Readiness &amp; Action Planning Assessment</title>
+  <style>
+    /* =====================================================================
+       MICROSOFT 365 / FLUENT UI INSPIRED DESIGN SYSTEM
+       Zero external dependencies, system Segoe UI typography
+       ===================================================================== */
+    :root {
+      --bg-canvas: #f3f2f1;
+      --bg-subtle: #faf9f8;
+      --bg-surface: #ffffff;
+      --border-light: #edebe9;
+      --border-med: #d2d0ce;
+      --border-strong: #8a8886;
+      --text-primary: #201f1e;
+      --text-secondary: #605e5c;
+      --text-muted: #797775;
+
+      /* Microsoft Brand & Semantic Colors */
+      --ms-blue: #0078d4;
+      --ms-blue-hover: #106ebe;
+      --ms-blue-active: #005a9e;
+      --ms-blue-tint: #eff6fc;
+      --ms-blue-border: #c7e0f4;
+
+      /* Maturity Bands */
+      --band-gap: #d13438;
+      --band-gap-bg: #fde7e9;
+      --band-gap-border: #f1707b;
+
+      --band-dev: #ca5010;
+      --band-dev-bg: #fff4ce;
+      --band-dev-border: #f7c948;
+
+      --band-strong: #0078d4;
+      --band-strong-bg: #eff6fc;
+      --band-strong-border: #71afe5;
+
+      --band-very: #107c10;
+      --band-very-bg: #dff6dd;
+      --band-very-border: #6bb700;
+
+      --band-na: #605e5c;
+      --band-na-bg: #f3f2f1;
+      --band-na-border: #d2d0ce;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 3px 8px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.14);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4, p {
+      margin-top: 0;
+    }
+    h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+    h3 { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    h4 { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+    .text-secondary { color: var(--text-secondary); }
+    .text-muted { color: var(--text-muted); }
+    .small { font-size: 12px; }
+
+    /* =====================================================================
+       APP HEADER & PERSISTENT NAVIGATION
+       ===================================================================== */
+    .app-header {
+      background: #0078d4;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-top {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .header-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .mini-progress-track {
+      width: 100px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      background: #ffffff;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .nav-bar-wrap {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-med);
+      color: var(--text-primary);
+    }
+
+    .nav-tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 16px;
+      font-family: var(--font-family);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active {
+      color: var(--ms-blue);
+      border-bottom-color: var(--ms-blue);
+      font-weight: 600;
+    }
+
+    .nav-tab .tab-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .nav-tab.active .tab-badge {
+      background: var(--ms-blue-tint);
+      color: var(--ms-blue);
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & CARDS
+       ===================================================================== */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+
+    .banner-info {
+      background: var(--ms-blue-tint);
+      border-color: var(--ms-blue-border);
+      color: #004578;
+    }
+
+    .banner-warn {
+      background: #fff4ce;
+      border-color: #f7c948;
+      color: #6b4700;
+    }
+
+    .banner-danger {
+      background: var(--band-gap-bg);
+      border-color: var(--band-gap-border);
+      color: #821b1e;
+    }
+
+    .banner-success {
+      background: var(--band-very-bg);
+      border-color: var(--band-very-border);
+      color: #0b5a0b;
+    }
+
+    /* =====================================================================
+       FORMS & BUTTONS
+       ===================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      font-family: var(--font-family);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--ms-blue);
+      box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: var(--font-family);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      background: var(--border-light);
+    }
+
+    .btn-primary {
+      background: var(--ms-blue);
+      border-color: var(--ms-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--ms-blue-hover);
+      border-color: var(--ms-blue-hover);
+    }
+
+    .btn-danger {
+      color: var(--band-gap);
+      border-color: var(--band-gap-border);
+      background: var(--bg-surface);
+    }
+
+    .btn-danger:hover {
+      background: var(--band-gap-bg);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       ASSESSMENT INGREDIENT CARDS & LIKERT CONTROLS
+       ===================================================================== */
+    .ingredient-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--ms-blue);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .ingredient-head {
+      padding: 16px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ingredient-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--ms-blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ingredient-status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-med);
+    }
+
+    .ingredient-status-pill.complete {
+      background: var(--band-very-bg);
+      color: var(--band-very);
+      border-color: var(--band-very-border);
+    }
+
+    .statement-row {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .statement-row:last-child {
+      border-bottom: none;
+    }
+
+    .statement-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .dim-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--ms-blue-tint);
+      color: var(--ms-blue);
+      border: 1px solid var(--ms-blue-border);
+    }
+
+    .statement-text {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .likert-scale {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .likert-btn {
+      appearance: none;
+      font-family: var(--font-family);
+      border: 1px solid var(--border-med);
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+      min-height: 54px;
+      transition: all 0.15s ease;
+    }
+
+    .likert-btn:hover {
+      border-color: var(--ms-blue);
+      background: var(--ms-blue-tint);
+    }
+
+    .likert-btn .val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .likert-btn .lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .likert-btn.selected {
+      background: var(--ms-blue);
+      border-color: var(--ms-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 120, 212, 0.25);
+    }
+
+    .likert-btn.selected .val,
+    .likert-btn.selected .lbl {
+      color: #ffffff;
+    }
+
+    .likert-btn.na-btn.selected {
+      background: #605e5c;
+      border-color: #605e5c;
+    }
+
+    /* Discovery Checkboxes */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .check-item:hover {
+      border-color: var(--ms-blue-border);
+      background: var(--ms-blue-tint);
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--ms-blue);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       RESULTS DASHBOARD & MATURITY BADGES
+       ===================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-gap { background: var(--band-gap-bg); color: var(--band-gap); border-color: var(--band-gap-border); }
+    .badge-dev { background: var(--band-dev-bg); color: var(--band-dev); border-color: var(--band-dev-border); }
+    .badge-strong { background: var(--band-strong-bg); color: var(--band-strong); border-color: var(--band-strong-border); }
+    .badge-very { background: var(--band-very-bg); color: var(--band-very); border-color: var(--band-very-border); }
+    .badge-na { background: var(--band-na-bg); color: var(--band-na); border-color: var(--band-na-border); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .maturity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .maturity-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .score-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .score-pct {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-canvas);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 8px 0 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.35s ease;
+    }
+
+    .mini-dims {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .mini-dim-item {
+      background: var(--bg-subtle);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .mini-dim-item .d-name {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .mini-dim-item .d-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Bar chart for Established vs Managed vs Connected */
+    .dim-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .dim-bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 56px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dim-bar-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dim-bar-track {
+      height: 22px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .dim-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      transition: width 0.4s ease;
+    }
+
+    .dim-bar-val {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .list-clean {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-clean li {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       ACTION PLANNING
+       ===================================================================== */
+    .accordion-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      appearance: none;
+      background: var(--bg-subtle);
+      border: none;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-family);
+    }
+
+    .accordion-header:hover {
+      background: #edebe9;
+    }
+
+    .accordion-body {
+      padding: 18px;
+      border-top: 1px solid var(--border-light);
+      display: none;
+    }
+
+    .accordion-item.open .accordion-body {
+      display: block;
+    }
+
+    .rec-box {
+      background: var(--ms-blue-tint);
+      border: 1px solid var(--ms-blue-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .action-item-card {
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .action-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =====================================================================
+       REPORT PREVIEW
+       ===================================================================== */
+    .report-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 36px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 640px) {
+      .report-sheet {
+        padding: 20px;
+      }
+    }
+
+    .report-cover {
+      border-bottom: 3px solid var(--ms-blue);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .report-section {
+      margin-bottom: 26px;
+      page-break-inside: avoid;
+    }
+
+    .report-section h3 {
+      font-size: 16px;
+      color: var(--ms-blue);
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* =====================================================================
+       TOAST & MODAL
+       ===================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: #201f1e;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.success { background: #107c10; }
+    .toast.error { background: #d13438; }
+    .toast.warn { background: #ca5010; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 460px;
+      padding: 20px 24px;
+    }
+
+    .modal h3 {
+      margin-bottom: 8px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-med);
+      border-radius: var(--radius-md);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .app-header, .no-print, .toast-container, .modal-backdrop {
+        display: none !important;
+      }
+      .main-container {
+        padding: 0;
+        max-width: none;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-report {
+        display: block !important;
+      }
+      .report-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       PERSISTENT TOP HEADER & NAVIGATION
+       ===================================================================== -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title">The Six Ingredients for Enterprise AI Digital Maturity</div>
+          <div class="brand-subtitle">AI Readiness &amp; Action Planning Assessment &bull; Microsoft 365 Workplace Context</div>
+        </div>
+      </div>
+      <div class="header-progress" title="Answered Likert statements out of 18">
+        <span id="header-progress-text">0 / 18 answered</span>
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill" id="header-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-bar-wrap">
+      <nav class="nav-tabs" role="tablist" aria-label="Assessment sections">
+        <button class="nav-tab active" data-tab="assessment" role="tab" aria-selected="true">
+          1. Assessment <span class="tab-badge" id="badge-assess-progress">0/18</span>
+        </button>
+        <button class="nav-tab" data-tab="results" role="tab" aria-selected="false">
+          2. Results &amp; Analysis
+        </button>
+        <button class="nav-tab" data-tab="actions" role="tab" aria-selected="false">
+          3. Action Planning <span class="tab-badge" id="badge-actions-count">0</span>
+        </button>
+        <button class="nav-tab" data-tab="report" role="tab" aria-selected="false">
+          4. Report &amp; Export
+        </button>
+        <button class="nav-tab" data-tab="saved" role="tab" aria-selected="false">
+          5. Saved Assessments <span class="tab-badge" id="badge-saved-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =====================================================================
+         TAB 1: ASSESSMENT
+         ===================================================================== -->
+    <section id="tab-assessment" class="tab-panel active" role="tabpanel">
+      <div class="section-banner banner-info">
+        <div>
+          <strong>Microsoft 365 Workplace Context:</strong> Complete this assessment considering how your organisation or department currently uses <strong>SharePoint, Microsoft Teams, OneDrive, Power Automate, Microsoft Purview, and Microsoft Entra ID</strong>. Answer honestly based on current reality, not future plans.
+        </div>
+      </div>
+
+      <!-- Metadata Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Assessment Context &amp; Details</h2>
+          </div>
+          <span class="small text-muted" id="current-assessment-label">Unsaved Draft</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="meta-org">Organisation *</label>
+            <input type="text" id="meta-org" placeholder="e.g., Contoso Holdings" />
+          </div>
+          <div class="form-group">
+            <label for="meta-dept">Department / Business Unit *</label>
+            <input type="text" id="meta-dept" placeholder="e.g., Operations &amp; Supply Chain" />
+          </div>
+          <div class="form-group">
+            <label for="meta-respondent">Respondent Name (Optional)</label>
+            <input type="text" id="meta-respondent" placeholder="e.g., Alex Tan" />
+          </div>
+          <div class="form-group">
+            <label for="meta-role">Role / Title</label>
+            <input type="text" id="meta-role" placeholder="e.g., Department Manager" />
+          </div>
+          <div class="form-group">
+            <label for="meta-date">Assessment Date</label>
+            <input type="date" id="meta-date" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Six Ingredients Container (rendered by JS) -->
+      <div id="ingredients-container"></div>
+
+      <!-- Discovery Questions Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Workload &amp; Opportunity Discovery</h2>
+          <span class="small text-muted">Select all that apply</span>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3>1. Operational Challenges</h3>
+          <p class="small text-secondary" style="margin-bottom: 6px;">Which day-to-day friction points most affect your team?</p>
+          <div class="checkbox-grid" id="discovery-challenges"></div>
+          <div class="form-group" style="margin-top: 8px;">
+            <input type="text" id="discovery-challenges-other" placeholder="Other operational challenge (optional)..." />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3>2. Potential AI Opportunities</h3>
+          <p class="small text-secondary" style="margin-bottom: 6px;">Where could AI assistants or Copilot-style capabilities deliver practical value?</p>
+          <div class="checkbox-grid" id="discovery-opportunities"></div>
+          <div class="form-group" style="margin-top: 8px;">
+            <input type="text" id="discovery-opportunities-other" placeholder="Other AI opportunity (optional)..." />
+          </div>
+        </div>
+
+        <div>
+          <h3>3. Digital Improvement Priorities</h3>
+          <p class="small text-secondary" style="margin-bottom: 6px;">Which Microsoft 365 foundations should be strengthened first?</p>
+          <div class="checkbox-grid" id="discovery-priorities"></div>
+          <div class="form-group" style="margin-top: 8px;">
+            <input type="text" id="discovery-priorities-other" placeholder="Other digital improvement priority (optional)..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="small text-secondary" id="assess-footer-status">
+          Complete all 18 statements for the most reliable maturity profile.
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn" id="btn-quick-save-top">Save Assessment</button>
+          <button type="button" class="btn btn-primary" id="btn-calculate-results">Calculate &amp; View Results &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: RESULTS & ANALYSIS
+         ===================================================================== -->
+    <section id="tab-results" class="tab-panel" role="tabpanel">
+      <div class="section-banner banner-warn">
+        <div>
+          <strong>Important Disclaimer:</strong> Scores indicate <strong>perceived digital maturity, not verified AI readiness</strong>. A high average score does not mean an organisation is ready for autonomous AI agents—governance, permissions, and data quality gaps must be addressed first.
+        </div>
+      </div>
+
+      <div id="results-content"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: ACTION PLANNING
+         ===================================================================== -->
+    <section id="tab-actions" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Action Planning &amp; Roadmap</h2>
+            <p class="small text-secondary" style="margin-bottom:0;">Accept auto-generated Microsoft 365 recommendations or create custom actions, assign owners, and track progress.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn" id="btn-toggle-view-consolidated">View Consolidated Tracker</button>
+            <button type="button" class="btn btn-primary" id="btn-save-from-actions">Save Assessment</button>
+          </div>
+        </div>
+
+        <!-- Consolidated Summary KPIs -->
+        <div class="kpi-grid" id="action-summary-kpis" style="margin-bottom:0;"></div>
+      </div>
+
+      <!-- Consolidated Tracker Section -->
+      <div class="card" id="consolidated-actions-card" style="display:none;">
+        <div class="card-header">
+          <h3>Consolidated Action Plan Tracker</h3>
+          <div class="btn-group">
+            <select id="filter-action-priority" style="width:auto;">
+              <option value="ALL">All Priorities</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+            <select id="filter-action-status" style="width:auto;">
+              <option value="ALL">All Statuses</option>
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div id="consolidated-table-wrap"></div>
+      </div>
+
+      <!-- Per-Ingredient Accordions -->
+      <div id="action-ingredients-container"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: REPORT & EXPORT
+         ===================================================================== -->
+    <section id="tab-report" class="tab-panel" role="tabpanel">
+      <div class="card no-print">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h2>Executive Report &amp; Exports</h2>
+            <p class="small text-secondary" style="margin-bottom:0;">Preview your complete 12-section assessment report or export it for stakeholders.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btn-export-html">Download HTML Report</button>
+            <button type="button" class="btn" id="btn-print-pdf">Print / Save as PDF</button>
+            <button type="button" class="btn" id="btn-export-csv">Export CSV (Excel)</button>
+            <button type="button" class="btn" id="btn-export-json-report">Export JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="report-preview-container"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 5: SAVED ASSESSMENTS
+         ===================================================================== -->
+    <section id="tab-saved" class="tab-panel" role="tabpanel">
+      <div class="section-banner banner-warn">
+        <div>
+          <strong>Important Storage Notice:</strong> <code>localStorage</code> saves information <strong>only in this current browser</strong> and is not central organisational storage. Clearing browser data will remove saved assessments. Use <strong>Export JSON</strong> for a portable backup or to share assessments across devices.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Manage Saved Assessments</h2>
+            <p class="small text-secondary" style="margin-bottom:0;">Save the current draft, restore previous assessments by department/date, or import/export JSON backups.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btn-save-assessment">Save Assessment</button>
+            <button type="button" class="btn" id="btn-new-assessment">Start New Assessment</button>
+            <button type="button" class="btn" id="btn-export-json">Export Current as JSON</button>
+            <label class="btn" style="cursor:pointer; margin:0;">
+              Import JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div id="saved-list-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Custom Modal (replaces alert/confirm) -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message" class="text-secondary" style="margin-bottom:12px;"></p>
+      <div id="modal-input-wrap" style="display:none;">
+        <input type="text" id="modal-input" placeholder="Enter assessment name..." />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. ASSESSMENT FRAMEWORK DEFINITIONS
+         =================================================================== */
+      const STORAGE_KEY = 'six_ingredients_assessments_v1';
+
+      const LIKERT_OPTIONS = [
+        { value: 1, label: 'Strongly Disagree' },
+        { value: 2, label: 'Disagree' },
+        { value: 3, label: 'Neutral' },
+        { value: 4, label: 'Agree' },
+        { value: 5, label: 'Strongly Agree' },
+        { value: 'na', label: "Don't Know / N/A" }
+      ];
+
+      const INGREDIENTS = [
+        {
+          id: 'data',
+          num: 1,
+          name: 'Data',
+          shortDesc: 'Digital records, accuracy, ownership and integration.',
+          isGovernanceCritical: true,
+          statements: {
+            established: 'Key operational records and business data are captured digitally (e.g., in SharePoint Lists, Dataverse, Excel/OneDrive, or line-of-business systems) rather than paper or isolated emails.',
+            managed: 'Data accuracy, naming conventions, retention, and clear data ownership are actively maintained and governed (including Microsoft Purview sensitivity/retention policies where applicable).',
+            connected: 'Data flows reliably across teams and systems without excessive manual re-entry, copying, or reconciliation.'
+          },
+          recommendation: 'Establish clear data ownership for core SharePoint Lists and Excel/OneDrive datasets. Standardise naming conventions and column schemas, retire duplicate trackers, and apply Microsoft Purview retention labels to keep operational records accurate and trustworthy before connecting AI tools.'
+        },
+        {
+          id: 'knowledge',
+          num: 2,
+          name: 'Knowledge',
+          shortDesc: 'Documented SOPs, authoritative sources, searchability and maintenance.',
+          isGovernanceCritical: true,
+          statements: {
+            established: 'Standard Operating Procedures (SOPs), policies, templates, and reference guides exist digitally in shared repositories such as SharePoint sites or Teams channels.',
+            managed: 'There is a single authoritative source of truth for key documents, with regular review cycles, version control, and archiving of outdated content.',
+            connected: 'Employees can quickly search, discover, and reuse current knowledge across departments to make consistent decisions.'
+          },
+          recommendation: 'Consolidate scattered files into authoritative SharePoint knowledge repositories with clear library structures and metadata. Designate content owners to review SOPs regularly, archive outdated versions, and stop storing official team documents solely in personal OneDrive folders or Teams chat attachments.'
+        },
+        {
+          id: 'processes',
+          num: 3,
+          name: 'Processes',
+          shortDesc: 'Documented workflows, business rules, automation and exception handling.',
+          isGovernanceCritical: false,
+          statements: {
+            established: 'Core departmental workflows, approval paths, and business rules are clearly documented and consistently followed.',
+            managed: 'Workflows include defined exception handling, escalation paths, audit trails, and periodic monitoring for bottlenecks.',
+            connected: 'End-to-end processes are digitised and automated where appropriate (e.g., Power Automate approvals, Teams notifications) across collaborating teams.'
+          },
+          recommendation: 'Map high-volume operational workflows end to end, clearly defining decision rules and exception handling. Standardise approvals and repetitive handoffs using Power Automate connected to SharePoint and Teams, ensuring audit trails and fallback owners are built in.'
+        },
+        {
+          id: 'systems',
+          num: 4,
+          name: 'Systems',
+          shortDesc: 'Digital applications, reliability and integration.',
+          isGovernanceCritical: false,
+          statements: {
+            established: 'The department has fit-for-purpose digital applications and Microsoft 365 tools to perform core daily work reliably.',
+            managed: 'Systems are actively supported, patched, monitored, and governed by IT with clear vendor/application ownership.',
+            connected: 'Core applications integrate smoothly through approved APIs, Power Platform connectors, or Microsoft 365 integrations rather than disconnected silos.'
+          },
+          recommendation: 'Inventory departmental applications and shadow IT spreadsheets. Replace fragile manual workarounds with approved APIs, Microsoft Graph, or Power Automate standard connectors so Microsoft 365 and core business systems share data reliably.'
+        },
+        {
+          id: 'permissions',
+          num: 5,
+          name: 'Permissions',
+          shortDesc: 'Access controls, information protection, governance and security.',
+          isGovernanceCritical: true,
+          statements: {
+            established: 'Access to SharePoint sites, Teams channels, OneDrive files, and business apps is managed through structured role-based groups (e.g., Microsoft Entra ID) rather than ad-hoc individual sharing.',
+            managed: 'Regular access reviews, external sharing controls, and information protection policies (Microsoft Purview sensitivity labels and DLP) are enforced and audited.',
+            connected: 'Least-privilege access works smoothly across cross-functional work so staff and AI tools can only access information they are authorised to see.'
+          },
+          recommendation: 'Conduct an urgent SharePoint oversharing and permissions review. Move permissions to role-based Microsoft Entra ID groups, restrict anonymous/external sharing links, run periodic access reviews, and deploy Microsoft Purview sensitivity labels to prevent AI tools from surfacing restricted content.'
+        },
+        {
+          id: 'businessContext',
+          num: 6,
+          name: 'Business Context',
+          shortDesc: 'Objectives, performance measures, decision criteria and cross-functional understanding.',
+          isGovernanceCritical: false,
+          statements: {
+            established: 'Departmental objectives, priorities, KPIs, and performance targets are clearly documented and communicated.',
+            managed: 'Decision criteria, risk tolerances, and operational constraints are explicitly defined and regularly reviewed by leadership.',
+            connected: 'Teams across the organisation share a common understanding of how their work contributes to broader business outcomes and AI priorities.'
+          },
+          recommendation: 'Document measurable business objectives, KPIs, and decision criteria for key workflows. Align department leadership on risk tolerances and success metrics before selecting AI use cases, ensuring investments target real operational outcomes rather than novelty.'
+        }
+      ];
+
+      const DISCOVERY_LISTS = {
+        challenges: [
+          'Scattered files across OneDrive, Teams & email',
+          'Manual data re-entry and rework',
+          'Inconsistent or outdated SOPs',
+          'Approval bottlenecks & slow handoffs',
+          'Disconnected data silos across systems',
+          'Oversharing / unclear SharePoint permissions',
+          'Unclear data or document ownership',
+          'Legacy systems lacking integration'
+        ],
+        opportunities: [
+          'Knowledge Q&A and enterprise search',
+          'Meeting & email summarisation in Teams/Outlook',
+          'Drafting reports, proposals, and SOPs',
+          'Workflow & approval automation (Power Automate)',
+          'Data analysis and KPI reporting',
+          'Internal / customer support triage',
+          'Policy and compliance document review'
+        ],
+        priorities: [
+          'SharePoint site restructuring & metadata',
+          'Microsoft Purview sensitivity & retention labels',
+          'Microsoft Entra ID access reviews & groups',
+          'Power Automate workflow standardisation',
+          'Data hygiene, deduplication & ownership',
+          'SOP documentation & review cycles',
+          'KPI alignment & AI use-case prioritisation'
+        ]
+      };
+
+      /* ===================================================================
+         2. STATE MANAGEMENT
+         =================================================================== */
+      function getTodayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function createEmptyAssessment() {
+        const responses = {};
+        const actions = {};
+        INGREDIENTS.forEach(ing => {
+          responses[ing.id] = { established: null, managed: null, connected: null };
+          actions[ing.id] = [];
+        });
+        return {
+          id: generateId('assess'),
+          name: '',
+          metadata: {
+            organisation: '',
+            department: '',
+            respondent: '',
+            role: '',
+            date: getTodayISO()
+          },
+          responses,
+          discovery: {
+            challenges: [],
+            challengesOther: '',
+            opportunities: [],
+            opportunitiesOther: '',
+            priorities: [],
+            prioritiesOther: ''
+          },
+          actions,
+          lastSavedAt: null
+        };
+      }
+
+      let state = createEmptyAssessment();
+      let isDirty = false;
+      let activeTab = 'assessment';
+      let showConsolidated = false;
+
+      /* ===================================================================
+         3. UTILITIES: ESCAPE HTML, TOAST, CUSTOM MODAL
+         =================================================================== */
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 250);
+        }, 3200);
+      }
+
+      let modalCallback = null;
+      function openModal({ title, message, showInput = false, defaultValue = '', confirmText = 'Confirm', danger = false, onConfirm }) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        const inputWrap = document.getElementById('modal-input-wrap');
+        const inputEl = document.getElementById('modal-input');
+        inputWrap.style.display = showInput ? 'block' : 'none';
+        inputEl.value = defaultValue || '';
+        const confirmBtn = document.getElementById('modal-confirm');
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+        modalCallback = onConfirm;
+        document.getElementById('modal-backdrop').classList.add('open');
+        if (showInput) setTimeout(() => inputEl.focus(), 50);
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.remove('open');
+        modalCallback = null;
+      }
+
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        const cb = modalCallback;
+        const val = document.getElementById('modal-input').value.trim();
+        closeModal();
+        if (typeof cb === 'function') cb(val);
+      });
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      /* ===================================================================
+         4. SCORING & ANALYSIS ENGINE
+         =================================================================== */
+      function getMaturityBand(score) {
+        if (score === null || Number.isNaN(score)) {
+          return { label: 'N/A', className: 'badge-na', color: '#605e5c', key: 'na' };
+        }
+        if (score < 50) {
+          return { label: 'Foundation Gap', className: 'badge-gap', color: '#d13438', key: 'gap' };
+        }
+        if (score < 70) {
+          return { label: 'Developing', className: 'badge-dev', color: '#ca5010', key: 'dev' };
+        }
+        if (score < 85) {
+          return { label: 'Strong', className: 'badge-strong', color: '#0078d4', key: 'strong' };
+        }
+        return { label: 'Very Strong', className: 'badge-very', color: '#107c10', key: 'very' };
+      }
+
+      function ratingToPercent(val) {
+        if (val === null || val === 'na' || typeof val !== 'number') return null;
+        return Math.round((val - 1) * 25);
+      }
+
+      function calculateResults() {
+        let answeredCount = 0;
+        const ingredientScores = INGREDIENTS.map(ing => {
+          const r = state.responses[ing.id] || { established: null, managed: null, connected: null };
+          const numericVals = [];
+          ['established', 'managed', 'connected'].forEach(dim => {
+            if (r[dim] !== null && r[dim] !== undefined) answeredCount++;
+            if (typeof r[dim] === 'number') numericVals.push(r[dim]);
+          });
+
+          const avg = numericVals.length ? (numericVals.reduce((a, b) => a + b, 0) / numericVals.length) : null;
+          const score = avg !== null ? Math.round((avg - 1) * 25) : null;
+
+          return {
+            ...ing,
+            score,
+            avgRating: avg !== null ? Number(avg.toFixed(2)) : null,
+            band: getMaturityBand(score),
+            dims: {
+              established: ratingToPercent(r.established),
+              managed: ratingToPercent(r.managed),
+              connected: ratingToPercent(r.connected)
+            },
+            rawDims: { ...r }
+          };
+        });
+
+        const scoredIngredients = ingredientScores.filter(i => i.score !== null);
+        const overallScore = scoredIngredients.length
+          ? Math.round(scoredIngredients.reduce((s, i) => s + i.score, 0) / scoredIngredients.length)
+          : null;
+
+        // Dimension averages across scored ingredients
+        const dimTotals = { established: [], managed: [], connected: [] };
+        ingredientScores.forEach(i => {
+          ['established', 'managed', 'connected'].forEach(d => {
+            if (i.dims[d] !== null) dimTotals[d].push(i.dims[d]);
+          });
+        });
+
+        const dimAverages = {
+          established: dimTotals.established.length ? Math.round(dimTotals.established.reduce((a, b) => a + b, 0) / dimTotals.established.length) : null,
+          managed: dimTotals.managed.length ? Math.round(dimTotals.managed.reduce((a, b) => a + b, 0) / dimTotals.managed.length) : null,
+          connected: dimTotals.connected.length ? Math.round(dimTotals.connected.reduce((a, b) => a + b, 0) / dimTotals.connected.length) : null
+        };
+
+        // Strengths & Gaps
+        const sortedDesc = [...scoredIngredients].sort((a, b) => b.score - a.score);
+        const sortedAsc = [...scoredIngredients].sort((a, b) => a.score - b.score);
+
+        let strengths = scoredIngredients.filter(i => i.score >= 70).sort((a, b) => b.score - a.score);
+        if (strengths.length === 0 && sortedDesc.length > 0) {
+          strengths = sortedDesc.slice(0, Math.min(2, sortedDesc.length));
+        }
+
+        let gaps = scoredIngredients.filter(i => i.score < 70).sort((a, b) => a.score - b.score);
+        if (gaps.length === 0 && sortedAsc.length > 0) {
+          gaps = sortedAsc.slice(0, Math.min(2, sortedAsc.length));
+        }
+
+        // Governance risks
+        const governanceRisks = scoredIngredients.filter(i => i.isGovernanceCritical && i.score < 70);
+
+        // Top 3 Improvement Priorities (prioritize governance weaknesses when < 70%)
+        const priorityRanked = [...scoredIngredients].sort((a, b) => {
+          const aRiskWeight = (a.isGovernanceCritical && a.score < 70) ? (a.id === 'permissions' ? -25 : -15) : 0;
+          const bRiskWeight = (b.isGovernanceCritical && b.score < 70) ? (b.id === 'permissions' ? -25 : -15) : 0;
+          return (a.score + aRiskWeight) - (b.score + bRiskWeight);
+        });
+        const topPriorities = priorityRanked.slice(0, 3);
+
+        return {
+          answeredCount,
+          overallScore,
+          overallBand: getMaturityBand(overallScore),
+          ingredientScores,
+          dimAverages,
+          strengths,
+          gaps,
+          governanceRisks,
+          topPriorities
+        };
+      }
+
+      function generateFindingText(ingResult) {
+        if (ingResult.score === null) {
+          return 'No numeric responses recorded yet (all unanswered or marked Don\'t Know / N/A). Complete this section to generate tailored findings.';
+        }
+        const weakDims = [];
+        if (ingResult.dims.established !== null && ingResult.dims.established < 70) weakDims.push(`Established (${ingResult.dims.established}%)`);
+        if (ingResult.dims.managed !== null && ingResult.dims.managed < 70) weakDims.push(`Managed (${ingResult.dims.managed}%)`);
+        if (ingResult.dims.connected !== null && ingResult.dims.connected < 70) weakDims.push(`Connected (${ingResult.dims.connected}%)`);
+
+        let summary = `${ingResult.name} achieved ${ingResult.score}% (${ingResult.band.label}). `;
+        if (ingResult.score < 50) {
+          summary += `This indicates a significant foundation gap requiring immediate structured remediation. `;
+        } else if (ingResult.score < 70) {
+          summary += `Foundations are developing, but inconsistency limits reliable enterprise AI adoption. `;
+        } else if (ingResult.score < 85) {
+          summary += `Capability is strong overall, with targeted opportunities to optimise and scale. `;
+        } else {
+          summary += `Perceived maturity is very strong; maintain periodic governance reviews to sustain quality. `;
+        }
+        if (weakDims.length > 0) {
+          summary += `Primary focus dimensions: ${weakDims.join(', ')}.`;
+        }
+        return summary;
+      }
+
+      /* ===================================================================
+         5. RENDER FUNCTIONS
+         =================================================================== */
+      function updateHeaderBadges() {
+        const res = calculateResults();
+        const pct = Math.round((res.answeredCount / 18) * 100);
+        document.getElementById('header-progress-text').textContent = `${res.answeredCount} / 18 answered`;
+        document.getElementById('header-progress-fill').style.width = `${pct}%`;
+        document.getElementById('badge-assess-progress').textContent = `${res.answeredCount}/18`;
+
+        const totalActions = Object.values(state.actions).reduce((sum, arr) => sum + arr.length, 0);
+        document.getElementById('badge-actions-count').textContent = totalActions;
+
+        const saved = loadAllSaved();
+        document.getElementById('badge-saved-count').textContent = saved.length;
+
+        const labelEl = document.getElementById('current-assessment-label');
+        if (state.name) {
+          labelEl.textContent = `Current: ${state.name}${isDirty ? ' (unsaved changes)' : ''}`;
+        } else {
+          labelEl.textContent = isDirty ? 'Unsaved Draft (modified)' : 'Unsaved Draft';
+        }
+      }
+
+      function renderAssessmentTab() {
+        // Sync metadata fields
+        document.getElementById('meta-org').value = state.metadata.organisation || '';
+        document.getElementById('meta-dept').value = state.metadata.department || '';
+        document.getElementById('meta-respondent').value = state.metadata.respondent || '';
+        document.getElementById('meta-role').value = state.metadata.role || '';
+        document.getElementById('meta-date').value = state.metadata.date || getTodayISO();
+
+        // Render 6 ingredients
+        const container = document.getElementById('ingredients-container');
+        container.innerHTML = '';
+
+        INGREDIENTS.forEach(ing => {
+          const r = state.responses[ing.id] || {};
+          const answeredInIng = ['established', 'managed', 'connected'].filter(d => r[d] !== null && r[d] !== undefined).length;
+          const isComplete = answeredInIng === 3;
+
+          const card = document.createElement('div');
+          card.className = 'ingredient-card';
+
+          const dimsMeta = [
+            { key: 'established', label: 'Established', hint: 'Does the capability exist?' },
+            { key: 'managed', label: 'Managed', hint: 'Is it reliable, maintained and governed?' },
+            { key: 'connected', label: 'Connected', hint: 'Is it effectively used across the business?' }
+          ];
+
+          const statementsHtml = dimsMeta.map(d => {
+            const currentVal = r[d.key];
+            const buttonsHtml = LIKERT_OPTIONS.map(opt => {
+              const isSelected = currentVal === opt.value;
+              const isNa = opt.value === 'na';
+              return `
+                <button type="button"
+                  class="likert-btn ${isNa ? 'na-btn' : ''} ${isSelected ? 'selected' : ''}"
+                  data-ing="${ing.id}" data-dim="${d.key}" data-val="${opt.value}">
+                  <span class="val">${isNa ? 'N/A' : opt.value}</span>
+                  <span class="lbl">${esc(opt.label)}</span>
+                </button>
+              `;
+            }).join('');
+
+            return `
+              <div class="statement-row">
+                <div class="statement-meta">
+                  <span class="dim-tag">${d.label}</span>
+                  <span class="small text-muted">${d.hint}</span>
+                </div>
+                <div class="statement-text">${esc(ing.statements[d.key])}</div>
+                <div class="likert-scale">${buttonsHtml}</div>
+              </div>
+            `;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="ingredient-head">
+              <div style="display:flex; align-items:flex-start; gap:12px;">
+                <span class="ingredient-num">${ing.num}</span>
+                <div>
+                  <h3 style="margin-bottom:2px;">${esc(ing.name)}</h3>
+                  <div class="small text-secondary">${esc(ing.shortDesc)}</div>
+                </div>
+              </div>
+              <span class="ingredient-status-pill ${isComplete ? 'complete' : ''}">${answeredInIng} / 3 answered</span>
+            </div>
+            ${statementsHtml}
+          `;
+          container.appendChild(card);
+        });
+
+        // Attach Likert click handlers
+        container.querySelectorAll('.likert-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ingId = btn.dataset.ing;
+            const dim = btn.dataset.dim;
+            const raw = btn.dataset.val;
+            const val = raw === 'na' ? 'na' : Number(raw);
+            state.responses[ingId][dim] = val;
+            isDirty = true;
+            renderAssessmentTab();
+            updateHeaderBadges();
+          });
+        });
+
+        // Render discovery checkboxes
+        ['challenges', 'opportunities', 'priorities'].forEach(key => {
+          const wrap = document.getElementById(`discovery-${key}`);
+          wrap.innerHTML = '';
+          DISCOVERY_LISTS[key].forEach(item => {
+            const checked = (state.discovery[key] || []).includes(item);
+            const label = document.createElement('label');
+            label.className = 'check-item';
+            label.innerHTML = `
+              <input type="checkbox" ${checked ? 'checked' : ''} />
+              <span>${esc(item)}</span>
+            `;
+            label.querySelector('input').addEventListener('change', (e) => {
+              if (e.target.checked) {
+                if (!state.discovery[key].includes(item)) state.discovery[key].push(item);
+              } else {
+                state.discovery[key] = state.discovery[key].filter(x => x !== item);
+              }
+              isDirty = true;
+              updateHeaderBadges();
+            });
+            wrap.appendChild(label);
+          });
+          document.getElementById(`discovery-${key}-other`).value = state.discovery[`${key}Other`] || '';
+        });
+
+        const res = calculateResults();
+        document.getElementById('assess-footer-status').textContent =
+          res.answeredCount === 18
+            ? 'All 18 statements answered. Ready to view results!'
+            : `${res.answeredCount} of 18 statements answered (${18 - res.answeredCount} remaining).`;
+      }
+
+      function renderResultsTab() {
+        const res = calculateResults();
+        const container = document.getElementById('results-content');
+
+        if (res.answeredCount === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3 style="margin-bottom:8px;">No Assessment Responses Yet</h3>
+              <p style="margin-bottom:16px;">Complete the statements in the Assessment tab to generate your automatic maturity scorecard, dimension breakdown, and prioritised improvement roadmap.</p>
+              <button type="button" class="btn btn-primary" onclick="window._switchTab('assessment')">Go to Assessment</button>
+            </div>
+          `;
+          return;
+        }
+
+        const govBanner = res.governanceRisks.length > 0 ? `
+          <div class="section-banner banner-danger">
+            <div>
+              <strong>Governance Risk Alert:</strong> Critical foundation ingredient(s) scored below 70%:
+              <strong>${res.governanceRisks.map(g => `${g.name} (${g.score}%)`).join(', ')}</strong>.
+              Deploying autonomous AI agents or broad Copilot access before addressing governance, permissions, and data/knowledge quality exposes the organisation to oversharing, inaccurate outputs, and compliance risks.
+            </div>
+          </div>
+        ` : '';
+
+        const scoreCardsHtml = res.ingredientScores.map(i => `
+          <div class="score-card">
+            <div class="score-card-top">
+              <div>
+                <h3 style="margin-bottom:2px;">${i.num}. ${esc(i.name)}</h3>
+                <span class="badge ${i.band.className}">${i.band.label}</span>
+              </div>
+              <div class="score-pct" style="color:${i.band.color};">${i.score !== null ? `${i.score}%` : 'N/A'}</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${i.score !== null ? i.score : 0}%; background:${i.band.color};"></div>
+            </div>
+            <div class="mini-dims">
+              <div class="mini-dim-item">
+                <div class="d-name">Established</div>
+                <div class="d-val">${i.dims.established !== null ? `${i.dims.established}%` : 'N/A'}</div>
+              </div>
+              <div class="mini-dim-item">
+                <div class="d-name">Managed</div>
+                <div class="d-val">${i.dims.managed !== null ? `${i.dims.managed}%` : 'N/A'}</div>
+              </div>
+              <div class="mini-dim-item">
+                <div class="d-name">Connected</div>
+                <div class="d-val">${i.dims.connected !== null ? `${i.dims.connected}%` : 'N/A'}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        const dimBar = (label, val) => {
+          const b = getMaturityBand(val);
+          return `
+            <div class="dim-bar-row">
+              <div class="dim-bar-label">${label}</div>
+              <div class="dim-bar-track">
+                <div class="dim-bar-fill" style="width:${val !== null ? val : 0}%; background:${b.color};"></div>
+              </div>
+              <div class="dim-bar-val" style="color:${b.color};">${val !== null ? `${val}%` : 'N/A'}</div>
+            </div>
+          `;
+        };
+
+        const strengthsHtml = res.strengths.length
+          ? res.strengths.map(s => `<li><span><strong>${esc(s.name)}</strong></span><span class="badge ${s.band.className}">${s.score}%</span></li>`).join('')
+          : '<li><span class="text-muted">No ingredients scored yet.</span></li>';
+
+        const gapsHtml = res.gaps.length
+          ? res.gaps.map(g => `<li><span><strong>${esc(g.name)}</strong></span><span class="badge ${g.band.className}">${g.score}%</span></li>`).join('')
+          : '<li><span class="text-muted">No significant gaps identified.</span></li>';
+
+        const prioritiesHtml = res.topPriorities.map((p, idx) => `
+          <li>
+            <div>
+              <strong>${idx + 1}. ${esc(p.name)}</strong>
+              ${p.isGovernanceCritical && p.score < 70 ? '<span class="badge badge-gap" style="margin-left:6px; font-size:10px;">Governance Priority</span>' : ''}
+              <div class="small text-secondary">${esc(p.recommendation.slice(0, 140))}...</div>
+            </div>
+            <span class="badge ${p.band.className}">${p.score}%</span>
+          </li>
+        `).join('');
+
+        container.innerHTML = `
+          ${govBanner}
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Overall Perceived Maturity</div>
+              <div class="kpi-value" style="color:${res.overallBand.color};">${res.overallScore !== null ? `${res.overallScore}%` : 'N/A'}</div>
+              <span class="badge ${res.overallBand.className}">${res.overallBand.label}</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Assessment Completion</div>
+              <div class="kpi-value">${res.answeredCount} / 18</div>
+              <div class="small text-secondary">${Math.round((res.answeredCount / 18) * 100)}% of statements answered</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Governance Risk Items</div>
+              <div class="kpi-value" style="color:${res.governanceRisks.length ? '#d13438' : '#107c10'};">${res.governanceRisks.length}</div>
+              <div class="small text-secondary">Permissions, Data, or Knowledge &lt; 70%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Action Items Planned</div>
+              <div class="kpi-value">${Object.values(state.actions).reduce((s, a) => s + a.length, 0)}</div>
+              <div class="small text-secondary"><a href="#" onclick="window._switchTab('actions'); return false;" style="color:var(--ms-blue); text-decoration:none; font-weight:600;">Open Action Planning &rarr;</a></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Six-Ingredient Maturity Profile</h2>
+              <span class="small text-muted">Formula: (Average Rating &minus; 1) &times; 25 (excluding N/A)</span>
+            </div>
+            <div class="maturity-grid">${scoreCardsHtml}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Established vs Managed vs Connected Comparison</h2>
+              <span class="small text-muted">Average across all scored ingredients</span>
+            </div>
+            <div class="dim-chart">
+              ${dimBar('Established', res.dimAverages.established)}
+              ${dimBar('Managed', res.dimAverages.managed)}
+              ${dimBar('Connected', res.dimAverages.connected)}
+            </div>
+          </div>
+
+          <div class="two-col" style="margin-bottom:16px;">
+            <div class="card" style="margin-bottom:0;">
+              <h3 style="margin-bottom:10px; color:#107c10;">Key Strengths</h3>
+              <ul class="list-clean">${strengthsHtml}</ul>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <h3 style="margin-bottom:10px; color:#d13438;">Identified Weaknesses / Gaps</h3>
+              <ul class="list-clean">${gapsHtml}</ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Top Three Improvement Priorities</h2>
+              <button type="button" class="btn btn-primary btn-sm" onclick="window._switchTab('actions')">Plan Actions &rarr;</button>
+            </div>
+            <ul class="list-clean">${prioritiesHtml}</ul>
+          </div>
+        `;
+      }
+
+      function getAllActionsFlat() {
+        const list = [];
+        INGREDIENTS.forEach(ing => {
+          (state.actions[ing.id] || []).forEach(act => {
+            list.push({ ingredientId: ing.id, ingredientName: ing.name, ...act });
+          });
+        });
+        return list;
+      }
+
+      function renderActionsTab() {
+        const res = calculateResults();
+        const flat = getAllActionsFlat();
+
+        // KPI Summary
+        const kpiEl = document.getElementById('action-summary-kpis');
+        const counts = {
+          total: flat.length,
+          notStarted: flat.filter(a => a.status === 'Not Started').length,
+          inProgress: flat.filter(a => a.status === 'In Progress').length,
+          completed: flat.filter(a => a.status === 'Completed').length,
+          high: flat.filter(a => a.priority === 'High').length
+        };
+        kpiEl.innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Total Actions</div><div class="kpi-value">${counts.total}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Not Started</div><div class="kpi-value" style="color:var(--text-secondary);">${counts.notStarted}</div></div>
+          <div class="kpi-card"><div class="kpi-label">In Progress</div><div class="kpi-value" style="color:var(--ms-blue);">${counts.inProgress}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Completed</div><div class="kpi-value" style="color:var(--band-very);">${counts.completed}</div></div>
+          <div class="kpi-card"><div class="kpi-label">High Priority</div><div class="kpi-value" style="color:var(--band-gap);">${counts.high}</div></div>
+        `;
+
+        // Toggle Consolidated view
+        const consolidatedCard = document.getElementById('consolidated-actions-card');
+        consolidatedCard.style.display = showConsolidated ? 'block' : 'none';
+        document.getElementById('btn-toggle-view-consolidated').textContent = showConsolidated
+          ? 'Hide Consolidated Tracker'
+          : 'View Consolidated Tracker';
+
+        if (showConsolidated) renderConsolidatedTable();
+
+        // Per-Ingredient Accordions
+        const container = document.getElementById('action-ingredients-container');
+        container.innerHTML = '';
+
+        res.ingredientScores.forEach((ing, idx) => {
+          const ingActions = state.actions[ing.id] || [];
+          const item = document.createElement('div');
+          item.className = `accordion-item ${idx === 0 || (ing.score !== null && ing.score < 70) ? 'open' : ''}`;
+
+          const actionsListHtml = ingActions.length === 0
+            ? '<p class="small text-muted" style="margin:8px 0;">No actions added yet for this ingredient. Accept the recommendation above or add a custom action.</p>'
+            : ingActions.map(act => `
+                <div class="action-item-card" data-act-id="${act.id}" data-ing-id="${ing.id}">
+                  <div class="form-group">
+                    <label>My Action Plan</label>
+                    <textarea class="act-plan-input" data-field="plan" placeholder="Describe the concrete action to take...">${esc(act.plan)}</textarea>
+                  </div>
+                  <div class="action-meta-grid">
+                    <div class="form-group">
+                      <label>Priority</label>
+                      <select class="act-field" data-field="priority">
+                        <option value="High" ${act.priority === 'High' ? 'selected' : ''}>High</option>
+                        <option value="Medium" ${act.priority === 'Medium' ? 'selected' : ''}>Medium</option>
+                        <option value="Low" ${act.priority === 'Low' ? 'selected' : ''}>Low</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label>Action Owner</label>
+                      <input type="text" class="act-field" data-field="owner" value="${esc(act.owner)}" placeholder="e.g., IT Lead / Mgr" />
+                    </div>
+                    <div class="form-group">
+                      <label>Target Date</label>
+                      <input type="date" class="act-field" data-field="targetDate" value="${esc(act.targetDate)}" />
+                    </div>
+                    <div class="form-group">
+                      <label>Status</label>
+                      <select class="act-field" data-field="status">
+                        <option value="Not Started" ${act.status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                        <option value="In Progress" ${act.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="Completed" ${act.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Comments / Progress Updates</label>
+                    <textarea class="act-field" data-field="comments" style="min-height:48px;" placeholder="Add notes, blockers, or milestone updates...">${esc(act.comments)}</textarea>
+                  </div>
+                  <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                    <button type="button" class="btn btn-danger btn-sm btn-delete-action" data-ing-id="${ing.id}" data-act-id="${act.id}">Delete Action</button>
+                  </div>
+                </div>
+              `).join('');
+
+          item.innerHTML = `
+            <button type="button" class="accordion-header">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <strong>${ing.num}. ${esc(ing.name)}</strong>
+                <span class="badge ${ing.band.className}">${ing.score !== null ? `${ing.score}% – ${ing.band.label}` : 'N/A'}</span>
+                <span class="small text-secondary">${ingActions.length} action${ingActions.length === 1 ? '' : 's'}</span>
+              </div>
+              <span class="small text-muted">Toggle &#9662;</span>
+            </button>
+            <div class="accordion-body">
+              <p class="small" style="margin-bottom:10px;"><strong>Assessment Finding:</strong> ${esc(generateFindingText(ing))}</p>
+              <div class="rec-box">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                  <div style="flex:1; min-width:220px;">
+                    <div class="small" style="font-weight:700; color:#004578; margin-bottom:4px;">Recommended Microsoft 365 Improvement</div>
+                    <div class="small">${esc(ing.recommendation)}</div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm btn-accept-rec" data-ing-id="${ing.id}">Accept Recommendation as Action</button>
+                </div>
+              </div>
+              <div class="actions-list">${actionsListHtml}</div>
+              <button type="button" class="btn btn-sm btn-add-custom" data-ing-id="${ing.id}">+ Add Custom Action</button>
+            </div>
+          `;
+
+          item.querySelector('.accordion-header').addEventListener('click', () => {
+            item.classList.toggle('open');
+          });
+          container.appendChild(item);
+        });
+
+        // Wire Accept Rec
+        container.querySelectorAll('.btn-accept-rec').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ingId = btn.dataset.ingId;
+            const ingObj = res.ingredientScores.find(i => i.id === ingId);
+            state.actions[ingId].push({
+              id: generateId('act'),
+              plan: ingObj.recommendation,
+              priority: (ingObj.score !== null && ingObj.score < 50) ? 'High' : (ingObj.isGovernanceCritical && ingObj.score !== null && ingObj.score < 70) ? 'High' : 'Medium',
+              owner: '',
+              targetDate: '',
+              status: 'Not Started',
+              comments: ''
+            });
+            isDirty = true;
+            updateHeaderBadges();
+            renderActionsTab();
+            showToast(`Added recommended action for ${ingObj.name}.`, 'success');
+          });
+        });
+
+        // Wire Add Custom
+        container.querySelectorAll('.btn-add-custom').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ingId = btn.dataset.ingId;
+            state.actions[ingId].push({
+              id: generateId('act'),
+              plan: '',
+              priority: 'Medium',
+              owner: '',
+              targetDate: '',
+              status: 'Not Started',
+              comments: ''
+            });
+            isDirty = true;
+            updateHeaderBadges();
+            renderActionsTab();
+          });
+        });
+
+        // Wire Delete
+        container.querySelectorAll('.btn-delete-action').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ingId = btn.dataset.ingId;
+            const actId = btn.dataset.actId;
+            state.actions[ingId] = state.actions[ingId].filter(a => a.id !== actId);
+            isDirty = true;
+            updateHeaderBadges();
+            renderActionsTab();
+            showToast('Action deleted.', 'info');
+          });
+        });
+
+        // Wire field edits
+        container.querySelectorAll('.action-item-card').forEach(card => {
+          const ingId = card.dataset.ingId;
+          const actId = card.dataset.actId;
+          const act = state.actions[ingId].find(a => a.id === actId);
+          if (!act) return;
+          card.querySelectorAll('.act-plan-input, .act-field').forEach(el => {
+            const evt = el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input';
+            el.addEventListener(evt, () => {
+              act[el.dataset.field] = el.value;
+              isDirty = true;
+              updateHeaderBadges();
+              if (showConsolidated) renderConsolidatedTable();
+            });
+          });
+        });
+      }
+
+      function renderConsolidatedTable() {
+        const prioFilter = document.getElementById('filter-action-priority').value;
+        const statusFilter = document.getElementById('filter-action-status').value;
+        let rows = getAllActionsFlat();
+        if (prioFilter !== 'ALL') rows = rows.filter(r => r.priority === prioFilter);
+        if (statusFilter !== 'ALL') rows = rows.filter(r => r.status === statusFilter);
+
+        const wrap = document.getElementById('consolidated-table-wrap');
+        if (rows.length === 0) {
+          wrap.innerHTML = '<div class="empty-state" style="padding:20px;">No actions match the selected filters.</div>';
+          return;
+        }
+
+        const trs = rows.map(r => `
+          <tr>
+            <td><strong>${esc(r.ingredientName)}</strong></td>
+            <td style="min-width:220px;">${esc(r.plan || '(Untitled action)')}</td>
+            <td><span class="badge ${r.priority === 'High' ? 'badge-gap' : r.priority === 'Medium' ? 'badge-dev' : 'badge-strong'}">${esc(r.priority)}</span></td>
+            <td>${esc(r.owner || 'Unassigned')}</td>
+            <td style="white-space:nowrap;">${esc(r.targetDate || '—')}</td>
+            <td>
+              <select class="inline-status-select" data-ing-id="${r.ingredientId}" data-act-id="${r.id}" style="min-width:120px;">
+                <option value="Not Started" ${r.status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                <option value="In Progress" ${r.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option value="Completed" ${r.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              </select>
+            </td>
+          </tr>
+        `).join('');
+
+        wrap.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ingredient</th>
+                  <th>Action Plan</th>
+                  <th>Priority</th>
+                  <th>Owner</th>
+                  <th>Target Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
+
+        wrap.querySelectorAll('.inline-status-select').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const act = state.actions[sel.dataset.ingId].find(a => a.id === sel.dataset.actId);
+            if (act) {
+              act.status = sel.value;
+              isDirty = true;
+              renderActionsTab();
+              showToast('Action status updated.', 'success');
+            }
+          });
+        });
+      }
+
+      /* ===================================================================
+         6. REPORT GENERATION & EXPORTS
+         =================================================================== */
+      function buildReportInnerHTML() {
+        const res = calculateResults();
+        const m = state.metadata;
+        const flatActions = getAllActionsFlat();
+
+        // Suggested review date (+90 days)
+        let reviewDateStr = '90 days from assessment';
+        if (m.date) {
+          const d = new Date(m.date + 'T00:00:00');
+          if (!isNaN(d.getTime())) {
+            d.setDate(d.getDate() + 90);
+            reviewDateStr = d.toISOString().slice(0, 10);
+          }
+        }
+
+        const profileRows = res.ingredientScores.map(i => `
+          <tr>
+            <td><strong>${i.num}. ${esc(i.name)}</strong></td>
+            <td>${i.score !== null ? `${i.score}%` : 'N/A'}</td>
+            <td><span class="badge ${i.band.className}">${i.band.label}</span></td>
+            <td>${i.dims.established !== null ? `${i.dims.established}%` : 'N/A'}</td>
+            <td>${i.dims.managed !== null ? `${i.dims.managed}%` : 'N/A'}</td>
+            <td>${i.dims.connected !== null ? `${i.dims.connected}%` : 'N/A'}</td>
+          </tr>
+        `).join('');
+
+        const recRows = res.ingredientScores.map(i => `
+          <li><strong>${esc(i.name)}:</strong> ${esc(i.recommendation)}</li>
+        `).join('');
+
+        const discBlock = (label, arr, other) => {
+          const all = [...(arr || [])];
+          if (other && other.trim()) all.push(`Other: ${other.trim()}`);
+          return `<p><strong>${label}:</strong> ${all.length ? esc(all.join('; ')) : '<em>None selected</em>'}</p>`;
+        };
+
+        const actionRows = flatActions.length
+          ? flatActions.map(a => `
+              <tr>
+                <td><strong>${esc(a.ingredientName)}</strong></td>
+                <td>${esc(a.plan || '—')}</td>
+                <td>${esc(a.priority)}</td>
+                <td>${esc(a.owner || 'Unassigned')}</td>
+                <td>${esc(a.targetDate || '—')}</td>
+                <td>${esc(a.status)}</td>
+                <td>${esc(a.comments || '—')}</td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="7" class="text-muted">No action items recorded yet.</td></tr>';
+
+        return `
+          <div class="report-sheet" id="printable-report-sheet">
+            <div class="report-cover">
+              <div class="small" style="color:#0078d4; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Executive Assessment Report</div>
+              <h1 style="font-size:24px; margin:6px 0;">The Six Ingredients for Enterprise AI Digital Maturity</h1>
+              <p class="text-secondary" style="margin-bottom:0;">AI Readiness &amp; Action Planning Assessment &bull; Microsoft 365 Workplace Context</p>
+            </div>
+
+            <div class="two-col" style="margin-bottom:20px;">
+              <div class="report-section" style="margin-bottom:0;">
+                <h3>1. Organisation &amp; Department</h3>
+                <p><strong>Organisation:</strong> ${esc(m.organisation || 'Not specified')}</p>
+                <p style="margin-bottom:0;"><strong>Department:</strong> ${esc(m.department || 'Not specified')}</p>
+              </div>
+              <div class="report-section" style="margin-bottom:0;">
+                <h3>2. Assessment Date &amp; Respondent</h3>
+                <p><strong>Date:</strong> ${esc(m.date || getTodayISO())}</p>
+                <p><strong>Respondent:</strong> ${esc(m.respondent || 'Anonymous / Not specified')}</p>
+                <p style="margin-bottom:0;"><strong>Role:</strong> ${esc(m.role || 'Not specified')}</p>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <h3>3. Executive Summary</h3>
+              <p>Overall Perceived Digital Maturity Score: <strong style="color:${res.overallBand.color}; font-size:16px;">${res.overallScore !== null ? `${res.overallScore}% (${res.overallBand.label})` : 'N/A'}</strong> based on ${res.answeredCount} of 18 Likert statements answered.</p>
+              <div class="section-banner banner-warn" style="margin-bottom:0;">
+                <div><strong>Disclaimer:</strong> Scores indicate <em>perceived digital maturity</em>, not verified AI readiness. A high average score does not mean an organisation is ready for autonomous AI agents—governance, permissions, and data quality gaps must be addressed first.</div>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <h3>4. Six-Ingredient Maturity Profile &amp; 5. Dimension Scores</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ingredient</th>
+                      <th>Score</th>
+                      <th>Maturity Band</th>
+                      <th>Established</th>
+                      <th>Managed</th>
+                      <th>Connected</th>
+                    </tr>
+                  </thead>
+                  <tbody>${profileRows}</tbody>
+                </table>
+              </div>
+              <p class="small text-secondary" style="margin-top:8px;">
+                <strong>Overall Dimension Averages:</strong>
+                Established: ${res.dimAverages.established !== null ? `${res.dimAverages.established}%` : 'N/A'} |
+                Managed: ${res.dimAverages.managed !== null ? `${res.dimAverages.managed}%` : 'N/A'} |
+                Connected: ${res.dimAverages.connected !== null ? `${res.dimAverages.connected}%` : 'N/A'}
+              </p>
+            </div>
+
+            <div class="two-col">
+              <div class="report-section">
+                <h3>6. Key Strengths</h3>
+                <ul>${res.strengths.length ? res.strengths.map(s => `<li><strong>${esc(s.name)}</strong> (${s.score}% – ${s.band.label})</li>`).join('') : '<li>None recorded yet</li>'}</ul>
+              </div>
+              <div class="report-section">
+                <h3>7. Identified Gaps &amp; Risks</h3>
+                <ul>${res.gaps.length ? res.gaps.map(g => `<li><strong>${esc(g.name)}</strong> (${g.score}% – ${g.band.label})${g.isGovernanceCritical && g.score < 70 ? ' [Governance Priority]' : ''}</li>`).join('') : '<li>None identified</li>'}</ul>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <h3>8. AI-Readiness Implications</h3>
+              <p>${
+                res.governanceRisks.length > 0
+                  ? `Because governance-critical ingredient(s) (${res.governanceRisks.map(g => g.name).join(', ')}) scored below 70%, the organisation should prioritise Microsoft Purview labelling, Entra ID role-based access, and authoritative SharePoint knowledge repositories before enabling broad AI assistants or autonomous agents.`
+                  : (res.overallScore !== null && res.overallScore >= 70
+                    ? `Foundational perceived maturity is strong. Proceed with controlled, well-scoped AI pilots using human-in-the-loop review and continuous permission monitoring.`
+                    : `Complete remaining assessment items or address developing foundations before scaling enterprise AI workloads.`)
+              }</p>
+            </div>
+
+            <div class="report-section">
+              <h3>9. Recommended Improvements</h3>
+              <ul style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:6px;">${recRows}</ul>
+            </div>
+
+            <div class="report-section">
+              <h3>10. Workload Discovery Findings</h3>
+              ${discBlock('Operational Challenges', state.discovery.challenges, state.discovery.challengesOther)}
+              ${discBlock('Potential AI Opportunities', state.discovery.opportunities, state.discovery.opportunitiesOther)}
+              ${discBlock('Digital Improvement Priorities', state.discovery.priorities, state.discovery.prioritiesOther)}
+            </div>
+
+            <div class="report-section">
+              <h3>11. Consolidated Action Plan</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ingredient</th>
+                      <th>Action Plan</th>
+                      <th>Priority</th>
+                      <th>Owner</th>
+                      <th>Target Date</th>
+                      <th>Status</th>
+                      <th>Comments</th>
+                    </tr>
+                  </thead>
+                  <tbody>${actionRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="report-section" style="margin-bottom:0;">
+              <h3>12. Next Steps &amp; Review Date</h3>
+              <p>Confirm action owners and target dates, execute high-priority governance remediations first, and reconvene to reassess perceived maturity.</p>
+              <p style="margin-bottom:0;"><strong>Suggested 90-Day Review Date:</strong> ${esc(reviewDateStr)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderReportTab() {
+        document.getElementById('report-preview-container').innerHTML = buildReportInnerHTML();
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function getExportFilenameBase() {
+        const dept = (state.metadata.department || 'Assessment').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+        const date = state.metadata.date || getTodayISO();
+        return `AI_Maturity_${dept}_${date}`;
+      }
+
+      function exportHTMLReport() {
+        const styles = document.querySelector('style').innerHTML;
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>AI Digital Maturity Report - ${esc(state.metadata.organisation || 'Report')}</title><style>${styles} body{background:#f3f2f1;padding:24px;} @media print{body{background:#fff;padding:0;}}</style></head><body>${buildReportInnerHTML()}</body></html>`;
+        downloadFile(`${getExportFilenameBase()}_Report.html`, html, 'text/html;charset=utf-8');
+        showToast('HTML report downloaded.', 'success');
+      }
+
+      function csvEscape(val) {
+        const s = String(val ?? '');
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      }
+
+      function exportCSV() {
+        const res = calculateResults();
+        const rows = [
+          ['Six Ingredients AI Digital Maturity Assessment'],
+          ['Organisation', state.metadata.organisation],
+          ['Department', state.metadata.department],
+          ['Respondent', state.metadata.respondent],
+          ['Role', state.metadata.role],
+          ['Assessment Date', state.metadata.date],
+          ['Overall Score (%)', res.overallScore ?? 'N/A'],
+          ['Overall Band', res.overallBand.label],
+          [],
+          ['Ingredient', 'Score (%)', 'Band', 'Established (%)', 'Managed (%)', 'Connected (%)']
+        ];
+        res.ingredientScores.forEach(i => {
+          rows.push([
+            i.name,
+            i.score ?? 'N/A',
+            i.band.label,
+            i.dims.established ?? 'N/A',
+            i.dims.managed ?? 'N/A',
+            i.dims.connected ?? 'N/A'
+          ]);
+        });
+        rows.push([]);
+        rows.push(['Consolidated Action Plan']);
+        rows.push(['Ingredient', 'Action Plan', 'Priority', 'Owner', 'Target Date', 'Status', 'Comments']);
+        getAllActionsFlat().forEach(a => {
+          rows.push([a.ingredientName, a.plan, a.priority, a.owner, a.targetDate, a.status, a.comments]);
+        });
+
+        const csvContent = '\uFEFF' + rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+        downloadFile(`${getExportFilenameBase()}.csv`, csvContent, 'text/csv;charset=utf-8');
+        showToast('CSV exported for Excel.', 'success');
+      }
+
+      function exportJSON() {
+        const payload = {
+          schemaVersion: 1,
+          exportedAt: new Date().toISOString(),
+          assessment: state,
+          calculatedResults: calculateResults()
+        };
+        downloadFile(`${getExportFilenameBase()}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+        showToast('JSON assessment exported.', 'success');
+      }
+
+      /* ===================================================================
+         7. LOCALSTORAGE SAVE & RESTORE
+         =================================================================== */
+      function loadAllSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          console.error('Failed to read localStorage:', e);
+          return [];
+        }
+      }
+
+      function persistAllSaved(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function promptSaveAssessment() {
+        const suggestedName = state.name || `${state.metadata.department || 'General'} - ${state.metadata.date || getTodayISO()}`;
+        openModal({
+          title: 'Save Assessment',
+          message: 'Enter a name for this assessment. It will be stored in your current browser\'s localStorage.',
+          showInput: true,
+          defaultValue: suggestedName,
+          confirmText: 'Save',
+          onConfirm: (name) => {
+            if (!name) {
+              showToast('Please enter an assessment name.', 'warn');
+              return;
+            }
+            const list = loadAllSaved();
+            const existingIdx = list.findIndex(item => item.name.toLowerCase() === name.toLowerCase() && item.id !== state.id);
+            const doSave = () => {
+              state.name = name;
+              state.lastSavedAt = new Date().toISOString();
+              const sameIdIdx = list.findIndex(i => i.id === state.id);
+              const snapshot = JSON.parse(JSON.stringify(state));
+              if (sameIdIdx >= 0) {
+                list[sameIdIdx] = snapshot;
+              } else if (existingIdx >= 0) {
+                snapshot.id = list[existingIdx].id;
+                state.id = snapshot.id;
+                list[existingIdx] = snapshot;
+              } else {
+                list.push(snapshot);
+              }
+              persistAllSaved(list);
+              isDirty = false;
+              updateHeaderBadges();
+              renderSavedTab();
+              showToast(`Saved "${name}".`, 'success');
+            };
+
+            if (existingIdx >= 0) {
+              openModal({
+                title: 'Overwrite Existing Assessment?',
+                message: `An assessment named "${name}" already exists. Do you want to overwrite it?`,
+                confirmText: 'Overwrite',
+                danger: true,
+                onConfirm: doSave
+              });
+            } else {
+              doSave();
+            }
+          }
+        });
+      }
+
+      function renderSavedTab() {
+        const list = loadAllSaved().sort((a, b) => (b.metadata?.date || '').localeCompare(a.metadata?.date || ''));
+        const container = document.getElementById('saved-list-container');
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state">No assessments saved in this browser yet. Click <strong>Save Assessment</strong> above to store your current work.</div>';
+          return;
+        }
+
+        const rows = list.map(item => `
+          <tr>
+            <td><strong>${esc(item.name)}</strong>${item.id === state.id ? ' <span class="badge badge-strong" style="font-size:10px;">Active</span>' : ''}</td>
+            <td>${esc(item.metadata?.organisation || '—')}</td>
+            <td>${esc(item.metadata?.department || '—')}</td>
+            <td>${esc(item.metadata?.date || '—')}</td>
+            <td class="small text-secondary">${item.lastSavedAt ? esc(new Date(item.lastSavedAt).toLocaleString()) : '—'}</td>
+            <td>
+              <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-primary btn-load-saved" data-id="${item.id}">Load</button>
+                <button type="button" class="btn btn-sm btn-dup-saved" data-id="${item.id}">Duplicate</button>
+                <button type="button" class="btn btn-sm btn-danger btn-del-saved" data-id="${item.id}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Organisation</th>
+                  <th>Department</th>
+                  <th>Date</th>
+                  <th>Last Saved</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+
+        container.querySelectorAll('.btn-load-saved').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = loadAllSaved().find(i => i.id === btn.dataset.id);
+            if (!target) return;
+            state = JSON.parse(JSON.stringify(target));
+            isDirty = false;
+            renderAssessmentTab();
+            updateHeaderBadges();
+            switchTab('assessment');
+            showToast(`Loaded "${state.name}".`, 'success');
+          });
+        });
+
+        container.querySelectorAll('.btn-dup-saved').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const listAll = loadAllSaved();
+            const target = listAll.find(i => i.id === btn.dataset.id);
+            if (!target) return;
+            const copy = JSON.parse(JSON.stringify(target));
+            copy.id = generateId('assess');
+            copy.name = `${target.name} (Copy)`;
+            copy.lastSavedAt = new Date().toISOString();
+            listAll.push(copy);
+            persistAllSaved(listAll);
+            renderSavedTab();
+            updateHeaderBadges();
+            showToast(`Duplicated as "${copy.name}".`, 'success');
+          });
+        });
+
+        container.querySelectorAll('.btn-del-saved').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const listAll = loadAllSaved();
+            const target = listAll.find(i => i.id === btn.dataset.id);
+            if (!target) return;
+            openModal({
+              title: 'Delete Saved Assessment?',
+              message: `Permanently delete "${target.name}" from this browser's localStorage?`,
+              confirmText: 'Delete',
+              danger: true,
+              onConfirm: () => {
+                persistAllSaved(listAll.filter(i => i.id !== target.id));
+                renderSavedTab();
+                updateHeaderBadges();
+                showToast(`Deleted "${target.name}".`, 'info');
+              }
+            });
+          });
+        });
+      }
+
+      function validateAndImportJSON(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const candidate = parsed.assessment ? parsed.assessment : parsed;
+            if (!candidate || typeof candidate !== 'object' || !candidate.metadata || !candidate.responses) {
+              throw new Error('Missing required fields (metadata or responses).');
+            }
+            const safe = createEmptyAssessment();
+            safe.id = candidate.id || generateId('assess');
+            safe.name = candidate.name || `Imported ${candidate.metadata.department || 'Assessment'}`;
+            safe.metadata = { ...safe.metadata, ...candidate.metadata };
+            INGREDIENTS.forEach(ing => {
+              if (candidate.responses[ing.id]) {
+                safe.responses[ing.id] = {
+                  established: candidate.responses[ing.id].established ?? null,
+                  managed: candidate.responses[ing.id].managed ?? null,
+                  connected: candidate.responses[ing.id].connected ?? null
+                };
+              }
+              if (candidate.actions && Array.isArray(candidate.actions[ing.id])) {
+                safe.actions[ing.id] = candidate.actions[ing.id];
+              }
+            });
+            if (candidate.discovery && typeof candidate.discovery === 'object') {
+              safe.discovery = { ...safe.discovery, ...candidate.discovery };
+            }
+            state = safe;
+            isDirty = true;
+            renderAssessmentTab();
+            updateHeaderBadges();
+            switchTab('assessment');
+            showToast(`Imported "${safe.name}". Click Save Assessment to keep in localStorage.`, 'success');
+          } catch (err) {
+            showToast(`Invalid JSON file: ${err.message}`, 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ===================================================================
+         8. TAB SWITCHING & GLOBAL EVENT WIRING
+         =================================================================== */
+      function switchTab(tabId) {
+        activeTab = tabId;
+        document.querySelectorAll('.nav-tab').forEach(t => {
+          const isAct = t.dataset.tab === tabId;
+          t.classList.toggle('active', isAct);
+          t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('active', p.id === `tab-${tabId}`);
+        });
+
+        if (tabId === 'results') renderResultsTab();
+        if (tabId === 'actions') renderActionsTab();
+        if (tabId === 'report') renderReportTab();
+        if (tabId === 'saved') renderSavedTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window._switchTab = switchTab;
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+      });
+
+      // Metadata inputs
+      const metaMap = [
+        ['meta-org', 'organisation'],
+        ['meta-dept', 'department'],
+        ['meta-respondent', 'respondent'],
+        ['meta-role', 'role'],
+        ['meta-date', 'date']
+      ];
+      metaMap.forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener('input', (e) => {
+          state.metadata[key] = e.target.value;
+          isDirty = true;
+          updateHeaderBadges();
+        });
+      });
+
+      // Discovery other inputs
+      ['challenges', 'opportunities', 'priorities'].forEach(key => {
+        document.getElementById(`discovery-${key}-other`).addEventListener('input', (e) => {
+          state.discovery[`${key}Other`] = e.target.value;
+          isDirty = true;
+        });
+      });
+
+      // Action buttons
+      document.getElementById('btn-calculate-results').addEventListener('click', () => switchTab('results'));
+      document.getElementById('btn-quick-save-top').addEventListener('click', promptSaveAssessment);
+      document.getElementById('btn-save-from-actions').addEventListener('click', promptSaveAssessment);
+      document.getElementById('btn-save-assessment').addEventListener('click', promptSaveAssessment);
+
+      document.getElementById('btn-toggle-view-consolidated').addEventListener('click', () => {
+        showConsolidated = !showConsolidated;
+        renderActionsTab();
+      });
+
+      document.getElementById('filter-action-priority').addEventListener('change', renderConsolidatedTable);
+      document.getElementById('filter-action-status').addEventListener('change', renderConsolidatedTable);
+
+      document.getElementById('btn-new-assessment').addEventListener('click', () => {
+        const startNew = () => {
+          state = createEmptyAssessment();
+          isDirty = false;
+          renderAssessmentTab();
+          updateHeaderBadges();
+          switchTab('assessment');
+          showToast('Started a new blank assessment.', 'info');
+        };
+        if (isDirty) {
+          openModal({
+            title: 'Start New Assessment?',
+            message: 'You have unsaved changes. Starting a new assessment will clear the current draft.',
+            confirmText: 'Start New',
+            danger: true,
+            onConfirm: startNew
+          });
+        } else {
+          startNew();
+        }
+      });
+
+      document.getElementById('btn-export-html').addEventListener('click', exportHTMLReport);
+      document.getElementById('btn-print-pdf').addEventListener('click', () => window.print());
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-json-report').addEventListener('click', exportJSON);
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          validateAndImportJSON(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      /* ===================================================================
+         9. INITIALISE APP
+         =================================================================== */
+      renderAssessmentTab();
+      updateHeaderBadges();
+    })();
+  </script>
+</body>
+</html>
