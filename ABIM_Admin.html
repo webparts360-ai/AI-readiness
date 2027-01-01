@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module 4 | AI Administrative Productivity</title><style>:root{color-scheme:dark;--bg:#061d21;--panel:#10353a;--panel2:#0b292e;--line:#28636a;--mint:#73e1cb;--text:#eaf7f5;--muted:#b6d2d0;--gold:#ffd18b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Arial,sans-serif}header{background:linear-gradient(120deg,#0b454a,#08272e);padding:52px max(22px,calc((100% - 1050px)/2));border-bottom:1px solid var(--line)}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:10px 0}h2{color:var(--mint);margin-top:0}h3{color:var(--gold)}.eyebrow{letter-spacing:.15em;text-transform:uppercase;color:var(--mint);font-size:.8rem;font-weight:700}.subtitle{color:var(--muted);font-size:1.15rem}.wrap{max-width:1050px;margin:auto;padding:26px 20px 80px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;margin:20px 0;box-shadow:0 8px 28px #0002}.badge{display:inline-block;background:#16535a;color:var(--mint);padding:4px 12px;border-radius:20px;font-size:.82rem;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.mini{background:var(--panel2);padding:16px;border-radius:12px}.muted{color:var(--muted)}.prompt{background:#04181b;border:1px solid #39767b;border-radius:12px;overflow:hidden;margin-top:15px}.promptbar{display:flex;justify-content:space-between;align-items:center;background:#17454a;padding:9px 14px;gap:12px}.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:18px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#e7fbf5}button{background:var(--mint);color:#06292c;border:0;border-radius:8px;padding:8px 15px;font-weight:750;cursor:pointer}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}ol{padding-left:24px}li{margin:6px 0}.callout{border-left:4px solid var(--gold);background:#203d3c;padding:12px 16px;border-radius:6px}.result{border-left:4px solid var(--mint);padding:9px 14px;background:#123e40}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.nav a{color:var(--mint);border:1px solid var(--line);border-radius:8px;padding:6px 11px;text-decoration:none}.check label{display:block;margin:9px 0}.check input{accent-color:#73e1cb}textarea{width:100%;min-height:85px;border-radius:8px;border:1px solid var(--line);background:#08272b;color:var(--text);padding:12px;font:inherit}footer{text-align:center;color:var(--muted);padding:25px}@media print{body{background:white;color:#142d30}header,.card{background:white;color:#142d30;box-shadow:none}.prompt pre{color:#142d30}.prompt{background:#f0f5f5}button,.nav{display:none}h2{color:#11636a}.card{break-inside:avoid}}@media(max-width:500px){.card{padding:18px}.promptbar{align-items:flex-start}}</style></head><body><header><div class="eyebrow">Participant exercise guide | 60 minutes</div><h1>Module 4: AI for Administrative Productivity &amp; Workflow Support</h1><p class="subtitle">Work smarter: use AI to organise requests, review data and prepare useful administrative outputs.</p><span class="badge">5 practical exercises</span> <span class="badge">No coding or automation setup</span></header><main class="wrap"><section class="card"><h2>Before you begin</h2><p>Use ChatGPT, Microsoft Copilot, Gemini or Claude with file-upload support. Use the fictional Excel workbook provided by your facilitator. Each exercise is independent, so you can start a fresh chat.</p><div class="grid"><div class="mini"><strong>1. Find the worksheet</strong><p class="muted">Open the Module 4 dataset workbook and locate the named tab.</p></div><div class="mini"><strong>2. Give AI the data</strong><p class="muted">Upload the workbook, or paste the relevant worksheet rows into chat.</p></div><div class="mini"><strong>3. Copy the prompt</strong><p class="muted">Click Copy Prompt and paste into the same chat as your data.</p></div><div class="mini"><strong>4. Verify the result</strong><p class="muted">Compare counts, deadlines and recommendations with the original data.</p></div></div><p class="callout"><strong>Important:</strong> All sample data is fictional. AI produces drafts and assessments, not automatic changes to inboxes, registrations or funding approvals. For Exercise 1, mailbox access is optional; the Excel sample works with any file-capable AI tool.</p><nav class="nav"><a href="#ex1">1 Inbox</a><a href="#ex2">2 Tasks</a><a href="#ex3">3 Registration</a><a href="#ex4">4 Funding</a><a href="#ex5">5 Reporting</a><a href="#finish">My next action</a></nav></section>
+<section id="ex1" class="card"><span class="badge">Exercise 1 | 10 minutes</span><h2>AI Inbox Triage</h2><p><strong>Challenge:</strong> You return from a community programme to a busy inbox. Which messages need attention first?</p><p><strong>Dataset:</strong> <code>01 Emails</code>. Upload the workbook and ask AI to use only this worksheet. If using Microsoft 365 Copilot with mailbox access, you can instead run the original prompt against your actual email.</p><ol><li>Attach the workbook or provide the email rows.</li><li>Copy the prompt below. For the fictional dataset, use the sample-data version.</li><li>Identify the top three actions and verify dates against the source.</li></ol><div class="prompt"><div class="promptbar"><strong>Prompt: sample Excel data</strong><button type="button" class="copy">Copy Prompt</button></div><pre>Review the fictional emails in the attached workbook, worksheet "01 Emails", as if they were received over the past three days.
+
+Identify:
+1. Important messages requiring action.
+2. Requests awaiting my response.
+3. Upcoming deadlines.
+4. Messages that are informational only.
+
+Present the results as a prioritised action list, including the sender, required action and deadline where available.
+
+Do not invent missing information.</pre></div><details><summary>Original slide prompt for email-connected Copilot</summary><div class="prompt"><div class="promptbar"><strong>Mailbox version</strong><button type="button" class="copy">Copy Prompt</button></div><pre>Review my emails received over the past three days. Identify: 1. Important messages requiring action. 2. Requests awaiting my response. 3. Upcoming deadlines. 4. Messages that are informational only. Present the results as a prioritised action list, including the sender, required action and deadline where available. Do not invent missing information.</pre></div></details><p class="result"><strong>Deliverable:</strong> Prioritised administrative action list.</p><label class="check"><input type="checkbox"> I verified the top three priorities.</label><p class="muted">Reflect: How much time could this save each week?</p></section>
+<section id="ex2" class="card"><span class="badge">Exercise 2 | 10 minutes</span><h2>Turn Administrative Requests into Action Plans</h2><p><strong>Challenge:</strong> Requests from email, chat and meetings are scattered and easy to miss.</p><p><strong>Dataset:</strong> <code>02 Admin Requests</code>.</p><ol><li>Attach the workbook and direct AI to the worksheet.</li><li>Generate a task tracker.</li><li>Check missing owners, deadlines and dependencies before copying results to Excel.</li></ol><div class="prompt"><div class="promptbar"><strong>Prompt</strong><button type="button" class="copy">Copy Prompt</button></div><pre>Act as an administrative assistant for a youth organisation.
+
+Analyse the requests in the attached worksheet "02 Admin Requests" and create an organised task tracker.
+
+Include:
+- Task description
+- Responsible person, if specified
+- Deadline, if specified
+- Priority
+- Current status, if known
+- Missing information
+
+Do not invent names or deadlines.
+
+Present the results in a clear table.</pre></div><p class="result"><strong>Deliverable:</strong> A task tracker ready to copy into Excel.</p><label class="check"><input type="checkbox"> I checked that missing information was not invented.</label><p class="muted">Reflect: What other unstructured information could AI organise?</p></section>
+<section id="ex3" class="card"><span class="badge">Exercise 3 | 15 minutes</span><h2>AI for Registration Management</h2><p><strong>Challenge:</strong> A youth programme has registrations with incomplete details and possible duplicates.</p><p><strong>Dataset:</strong> <code>03 Registrations</code>.</p><ol><li>Upload the workbook and specify the registration worksheet.</li><li>Ask AI to find issues and prepare a summary.</li><li>Verify the number of records and inspect every suspected duplicate.</li></ol><div class="prompt"><div class="promptbar"><strong>Prompt</strong><button type="button" class="copy">Copy Prompt</button></div><pre>Act as a programme registration coordinator.
+
+Analyse the attached registration data in worksheet "03 Registrations".
+
+Please:
+1. Count the total registration records.
+2. Identify possible duplicate registrations.
+3. Identify incomplete records.
+4. Summarise participant requirements.
+5. Prepare a registration summary for the organiser.
+6. Draft a confirmation message template.
+
+Use only information available in the dataset.
+
+Clearly distinguish confirmed findings from possible issues.</pre></div><p class="result"><strong>Deliverable:</strong> Registration summary, exception list and confirmation template.</p><label class="check"><input type="checkbox"> I verified the count and possible duplicates.</label><p class="muted">Reflect: Which registration decisions still need human attention?</p></section>
+<section id="ex4" class="card"><span class="badge">Exercise 4 | 10 minutes</span><h2>AI-Assisted Approval Reviews</h2><p><strong>Challenge:</strong> Assess fictional community funding requests against an established policy.</p><p><strong>Datasets:</strong> <code>04 Funding Policy</code> and <code>04 Requests</code>. Provide both worksheets in the same chat.</p><ol><li>Upload the workbook and identify both funding tabs.</li><li>Generate a comparison of requests against each policy criterion.</li><li>Verify amounts, documents and submission lead times.</li></ol><div class="prompt"><div class="promptbar"><strong>Prompt</strong><button type="button" class="copy">Copy Prompt</button></div><pre>Act as an administrative reviewer for a youth organisation.
+
+Review the funding requests in worksheet "04 Requests" against the approval criteria in worksheet "04 Funding Policy".
+
+For each request:
+1. Summarise the purpose and amount.
+2. Check compliance with the stated criteria.
+3. Identify missing information.
+4. Highlight any concerns.
+5. Recommend approval, rejection or clarification, with reasons.
+
+Present your assessment in a comparison table.
+
+Do not make the final approval decision.</pre></div><p class="result"><strong>Deliverable:</strong> Funding request assessment with reasons.</p><p class="callout">AI prepares recommendations. The authorised committee makes the final decision.</p><label class="check"><input type="checkbox"> I checked the AI recommendation against the actual policy.</label></section>
+<section id="ex5" class="card"><span class="badge">Exercise 5 | 15 minutes</span><h2>Generate Administrative Reports with AI</h2><p><strong>Challenge:</strong> Prepare a one-page management report after a community programme.</p><p><strong>Datasets:</strong> <code>05 Attendance</code>, <code>05 Expenses</code> and <code>05 Feedback</code>.</p><ol><li>Attach the workbook and point AI to all three worksheets.</li><li>Generate the report.</li><li>Verify attendance rate, total expenditure and feedback findings.</li><li>Ask AI to improve clarity without changing any figures.</li></ol><div class="prompt"><div class="promptbar"><strong>Prompt</strong><button type="button" class="copy">Copy Prompt</button></div><pre>Act as a programme administrator.
+
+Analyse the attached programme data in worksheets "05 Attendance", "05 Expenses" and "05 Feedback" and prepare a one-page management report.
+
+Include:
+1. Programme overview.
+2. Total registrations and attendance.
+3. Attendance rate.
+4. Total expenditure.
+5. Key participant feedback findings.
+6. Three practical recommendations.
+
+Verify calculations against the supplied data.
+
+Do not invent figures or conclusions.
+
+Present the report using clear headings and concise language suitable for a management committee.</pre></div><p class="result"><strong>Deliverable:</strong> One-page programme management report.</p><label class="check"><input type="checkbox"> I checked all numerical claims against Excel.</label><p class="muted">Reflect: How could AI make your organisation's reporting more useful?</p></section>
+<section id="finish" class="card"><h2>Take it back to your organisation</h2><p>Choose one repetitive administrative task that AI could help with. Keep the first attempt small and realistic.</p><label>One administrative task I want to improve<textarea placeholder="Describe the task..."></textarea></label><label>What information would I give AI?<textarea placeholder="Files, messages, rules or criteria..."></textarea></label><label>What useful output would I expect?<textarea placeholder="A tracker, summary, review or report..."></textarea></label><label>What must I verify?<textarea placeholder="Counts, facts, dates, decisions..."></textarea></label><p class="callout"><strong>Remember:</strong> AI assistance is not the same as unattended automation. Start with tasks you can repeat reliably using the tools available to you.</p></section></main><footer>Module 4 | Participant exercise guide | Fictional training datasets</footer><script>document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const text=button.closest('.prompt').querySelector('pre').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied';}catch(e){const range=document.createRange();range.selectNodeContents(button.closest('.prompt').querySelector('pre'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='Select and copy';}setTimeout(()=>button.textContent='Copy Prompt',2200)}));</script></body></html>
